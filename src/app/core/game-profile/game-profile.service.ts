@@ -6,6 +6,8 @@ import { GameProfile, ageOn, isGameProfile } from './game-profile';
 
 export interface GameProfileDraft {
   birthDate: string;
+  country: string;
+  gender: string;
   weight: string;
   height: string;
   hasConditions: boolean | null;
@@ -17,16 +19,21 @@ export class GameProfileService {
   private readonly auth = inject(AuthService);
   private readonly today = inject(CLOCK)();
   private readonly userId = computed(() => this.auth.user()?.id);
-  private readonly current = linkedSignal<GameProfile | null>(() => {
+  /** May be incomplete, when it was saved before a new required field existed. */
+  private readonly current = linkedSignal<Partial<GameProfile> | null>(() => {
     const id = this.userId();
     const stored = id ? readStored(storageKey(id)) : null;
-    return isGameProfile(stored, this.today) ? stored : null;
+    return stored && typeof stored === 'object' ? stored : null;
   });
 
-  readonly profile = this.current.asReadonly();
-  readonly isComplete = computed(() => this.current() !== null);
+  readonly saved = this.current.asReadonly();
+  readonly profile = computed(() => {
+    const saved = this.current();
+    return isGameProfile(saved, this.today) ? saved : null;
+  });
+  readonly isComplete = computed(() => this.profile() !== null);
   readonly age = computed(() => {
-    const profile = this.current();
+    const profile = this.profile();
     return profile ? ageOn(profile.birthDate, this.today) : null;
   });
 

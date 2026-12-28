@@ -9,10 +9,13 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import { COUNTRIES, isCountry } from '../../../core/game-profile/countries';
 import {
+  GENDERS,
   GameProfile,
   LIMITS,
   ageOn,
+  isGender,
   isWithin,
   parseDecimal,
 } from '../../../core/game-profile/game-profile';
@@ -34,9 +37,11 @@ export class GameProfilePage implements OnDestroy {
   protected readonly service = inject(GameProfileService);
   private readonly router = inject(Router);
   private readonly today = inject(CLOCK)();
-  private readonly initial = this.service.draft() ?? toDraft(this.service.profile());
+  private readonly initial = this.service.draft() ?? toDraft(this.service.saved());
   private finished = false;
 
+  protected readonly countries = COUNTRIES;
+  protected readonly genders = GENDERS;
   protected readonly conditionsLength = LIMITS.conditionsLength;
   protected readonly confirmingRemoval = signal(false);
   protected readonly form = new FormGroup(
@@ -44,6 +49,14 @@ export class GameProfilePage implements OnDestroy {
       birthDate: new FormControl(this.initial.birthDate, {
         nonNullable: true,
         validators: [check((text) => isWithin(ageOn(text, this.today), LIMITS.age))],
+      }),
+      country: new FormControl(this.initial.country, {
+        nonNullable: true,
+        validators: [check(isCountry)],
+      }),
+      gender: new FormControl(this.initial.gender, {
+        nonNullable: true,
+        validators: [check(isGender)],
       }),
       weight: new FormControl(this.initial.weight, {
         nonNullable: true,
@@ -71,15 +84,18 @@ export class GameProfilePage implements OnDestroy {
   }
 
   protected async save(): Promise<void> {
-    const { birthDate, weight, height, hasConditions, conditions } = this.form.getRawValue();
+    const { birthDate, country, gender, weight, height, hasConditions, conditions } =
+      this.form.getRawValue();
     const weightKg = parseDecimal(weight);
     const heightCm = parseDecimal(height);
-    if (this.form.invalid || weightKg === null || heightCm === null) {
+    if (this.form.invalid || !isGender(gender) || weightKg === null || heightCm === null) {
       this.form.markAllAsTouched();
       return;
     }
     this.service.save({
       birthDate,
+      country,
+      gender,
       weightKg,
       heightCm,
       conditions: hasConditions ? conditions.trim() : null,
@@ -112,12 +128,19 @@ function describedConditions(form: AbstractControl): ValidationErrors | null {
   return missing ? { conditionsMissing: true } : null;
 }
 
-function toDraft(profile: GameProfile | null): GameProfileDraft {
+function toDraft(saved: Partial<GameProfile> | null): GameProfileDraft {
+  const conditions = saved?.conditions;
   return {
-    birthDate: profile?.birthDate ?? '',
-    weight: profile ? String(profile.weightKg).replace('.', ',') : '',
-    height: profile ? String(profile.heightCm).replace('.', ',') : '',
-    hasConditions: profile ? profile.conditions !== null : null,
-    conditions: profile?.conditions ?? '',
+    birthDate: saved?.birthDate ?? '',
+    country: saved?.country ?? '',
+    gender: saved?.gender ?? '',
+    weight: decimalText(saved?.weightKg),
+    height: decimalText(saved?.heightCm),
+    hasConditions: conditions === undefined ? null : conditions !== null,
+    conditions: conditions ?? '',
   };
+}
+
+function decimalText(value: number | undefined): string {
+  return value === undefined ? '' : String(value).replace('.', ',');
 }

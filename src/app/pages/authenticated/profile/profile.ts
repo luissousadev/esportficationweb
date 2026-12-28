@@ -2,6 +2,8 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { countryName } from '../../../core/game-profile/countries';
+import { genderLabel } from '../../../core/game-profile/game-profile';
 import { GameProfileService } from '../../../core/game-profile/game-profile.service';
 import { ProfileService } from '../../../core/profile/profile.service';
 import { answerLabel } from '../../../core/profile/runner-questions';
@@ -19,6 +21,8 @@ export class ProfilePage {
   protected readonly profiles = inject(ProfileService);
 
   protected readonly game = inject(GameProfileService);
+  protected readonly countryName = countryName;
+  protected readonly genderLabel = genderLabel;
 
   protected readonly user = this.auth.user;
   protected readonly profile = this.profiles.profile;

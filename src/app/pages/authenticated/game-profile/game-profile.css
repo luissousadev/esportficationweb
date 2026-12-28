@@ -37,6 +37,7 @@ legend {
   font-weight: 650;
 }
 .field input,
+.field select,
 textarea {
   width: 100%;
   min-height: 48px;

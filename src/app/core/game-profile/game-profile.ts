@@ -1,3 +1,16 @@
+import { isCountry } from './countries';
+
+/** "Prefiro não informar" is a valid answer. */
+export const GENDERS = [
+  { value: 'female', label: 'Feminino' },
+  { value: 'male', label: 'Masculino' },
+  { value: 'non-binary', label: 'Não binário' },
+  { value: 'other', label: 'Outro' },
+  { value: 'undisclosed', label: 'Prefiro não informar' },
+] as const;
+
+export type Gender = (typeof GENDERS)[number]['value'];
+
 /**
  * Data required to start the gamification. It includes health data, so it is only kept in
  * this browser, is never logged, and is not used to suggest training.
@@ -5,6 +18,9 @@
 export interface GameProfile {
   /** ISO date, YYYY-MM-DD. */
   birthDate: string;
+  /** ISO 3166-1 alpha-2 code. */
+  country: string;
+  gender: Gender;
   weightKg: number;
   heightCm: number;
   /** Null means the runner declared that there are none. */
@@ -41,11 +57,21 @@ export function isWithin(value: number | null, limit: { min: number; max: number
   return value !== null && value >= limit.min && value <= limit.max;
 }
 
+export function isGender(value: unknown): value is Gender {
+  return GENDERS.some((gender) => gender.value === value);
+}
+
+export function genderLabel(value: Gender): string {
+  return GENDERS.find((gender) => gender.value === value)!.label;
+}
+
 export function isGameProfile(value: unknown, today: Date): value is GameProfile {
   const profile = value as GameProfile | null;
   return (
     typeof profile?.birthDate === 'string' &&
     isWithin(ageOn(profile.birthDate, today), LIMITS.age) &&
+    isCountry(profile.country) &&
+    isGender(profile.gender) &&
     typeof profile.weightKg === 'number' &&
     isWithin(profile.weightKg, LIMITS.weightKg) &&
     typeof profile.heightCm === 'number' &&

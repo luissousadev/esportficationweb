@@ -23,6 +23,8 @@ const PROFILE: RunnerProfile = {
 
 const GAME_PROFILE: GameProfile = {
   birthDate: '1990-05-10',
+  country: 'PT',
+  gender: 'undisclosed',
   weightKg: 70.5,
   heightCm: 175,
   conditions: null,
@@ -290,13 +292,24 @@ describe('Prototype flow', () => {
       field.value = value;
       field.dispatchEvent(new Event('input'));
     };
+    const choose = (id: string, value: string) => {
+      const field = root().querySelector<HTMLSelectElement>(`#${id}`)!;
+      expect(field.value).toBe('');
+      field.value = value;
+      field.dispatchEvent(new Event('change'));
+    };
     await click('Salvar perfil');
     expect(text()).toContain('Digite uma data de nascimento válida.');
     expect(text()).toContain('Digite o peso em quilos');
     expect(text()).toContain('Digite a altura em centímetros');
     expect(text()).toContain('Escolha uma opção.');
 
+    expect(text()).toContain('Selecione o país.');
+    expect(text()).toContain('Selecione uma opção.');
+
     type('birth-date', '1990-05-10');
+    choose('country', 'PT');
+    choose('gender', 'undisclosed');
     type('weight', '70,5');
     type('height', '175');
     root().querySelectorAll<HTMLInputElement>('input[type=radio]')[1].click();
@@ -312,6 +325,8 @@ describe('Prototype flow', () => {
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/profile'));
     await harness.fixture.whenStable();
     expect(text()).toContain('36 anos');
+    expect(text()).toContain('Portugal');
+    expect(text()).toContain('Prefiro não informar');
     expect(text()).toContain('70,5 kg');
     expect(text()).toContain('175 cm');
     expect(text()).toContain('Dor no joelho');
@@ -340,6 +355,24 @@ describe('Prototype flow', () => {
     expect(game.isComplete()).toBe(false);
     expect(JSON.stringify({ ...localStorage })).not.toContain('birthDate');
     expect(TestBed.inject(ProfileService).profile()).toEqual(PROFILE);
+  });
+
+  it('should ask only for the missing fields of an older game profile', async () => {
+    const { country, gender, ...older } = GAME_PROFILE;
+    localStorage.setItem('sportfication.game-profile.v1.demo', JSON.stringify(older));
+    await start();
+    const game = TestBed.inject(GameProfileService);
+    expect(game.isComplete()).toBe(false);
+    await open('/complete-profile');
+    expect(root().querySelector<HTMLInputElement>('#weight')!.value).toBe('70,5');
+    expect(text()).toContain('Apagar meus dados');
+    for (const [id, value] of Object.entries({ country, gender })) {
+      const field = root().querySelector<HTMLSelectElement>(`#${id}`)!;
+      field.value = value;
+      field.dispatchEvent(new Event('change'));
+    }
+    await click('Salvar perfil');
+    await vi.waitFor(() => expect(game.profile()).toEqual(GAME_PROFILE));
   });
 
   it('should keep an unsaved goal and save an edited one across reloads', async () => {

@@ -24,6 +24,14 @@
           <dd>{{ game.age() }} anos</dd>
         </div>
         <div>
+          <dt>País</dt>
+          <dd>{{ countryName(data.country) }}</dd>
+        </div>
+        <div>
+          <dt>Gênero</dt>
+          <dd>{{ genderLabel(data.gender) }}</dd>
+        </div>
+        <div>
           <dt>Peso</dt>
           <dd>{{ data.weightKg | number: '1.0-1' }} kg</dd>
         </div>

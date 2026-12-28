@@ -1,7 +1,7 @@
 <div class="page">
   <app-page-header heading="Completar perfil" backTo="/profile" />
   <p class="muted intro">
-    A gamificação começa quando estes quatro dados estiverem preenchidos. No futuro, eles também vão
+    A gamificação começa quando estes seis dados estiverem preenchidos. No futuro, eles também vão
     ajudar nas sugestões de treino.
   </p>
   <p class="card privacy">
@@ -22,6 +22,46 @@
       <p id="birth-date-error" class="error">
         @if (isInvalid('birthDate')) {
           Digite uma data de nascimento válida.
+        }
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="country">País</label>
+      <select
+        id="country"
+        formControlName="country"
+        [attr.aria-invalid]="isInvalid('country')"
+        aria-describedby="country-error"
+      >
+        <option value="" disabled>Selecione</option>
+        @for (country of countries; track country.code) {
+          <option [value]="country.code">{{ country.name }}</option>
+        }
+      </select>
+      <p id="country-error" class="error">
+        @if (isInvalid('country')) {
+          Selecione o país.
+        }
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="gender">Gênero</label>
+      <select
+        id="gender"
+        formControlName="gender"
+        [attr.aria-invalid]="isInvalid('gender')"
+        aria-describedby="gender-error"
+      >
+        <option value="" disabled>Selecione</option>
+        @for (gender of genders; track gender.value) {
+          <option [value]="gender.value">{{ gender.label }}</option>
+        }
+      </select>
+      <p id="gender-error" class="error">
+        @if (isInvalid('gender')) {
+          Selecione uma opção.
         }
       </p>
     </div>
@@ -109,7 +149,7 @@
     <button class="button" type="submit">Salvar perfil</button>
   </form>
 
-  @if (service.isComplete()) {
+  @if (service.saved()) {
     @if (confirmingRemoval()) {
       <section class="card" role="alert">
         <h2>Apagar estes dados?</h2>

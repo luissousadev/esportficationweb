@@ -68,7 +68,7 @@ On the first access, the login button and `/sign-up` open three questions, one p
 
 ### Complete profile and gamification
 
-`/complete-profile` asks for birth date, weight (kg), height (cm), and limitations or illnesses ("none" is a valid answer). The gamification, which today is only the milestone, starts when the four are filled in. The goal, history, and evolution do not depend on it.
+`/complete-profile` asks for birth date, country, gender ("Prefiro não informar" is a valid answer), weight (kg), height (cm), and limitations or illnesses ("none" is a valid answer). The gamification, which today is only the milestone, starts when the six are filled in. A profile saved before a field existed keeps its answers and asks only for what is missing. The goal, history, and evolution do not depend on it.
 
 - These include health data. They are saved only in this browser, are not logged or sent anywhere, and can be edited or deleted. Use fictional data in the prototype.
 - The app does not use the conditions to suggest training. Define the legal basis, consent, retention, and professional review before connecting a backend or suggesting anything.
