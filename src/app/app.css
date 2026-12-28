@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  width: min(430px, calc(100vw - 32px), calc((100dvh - 32px) * 9 / 16));
+  aspect-ratio: 9 / 16;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a3b7aa transparent;
+  background: #f5f7f2;
+  border-radius: 28px;
+  box-shadow:
+    0 0 0 1px #ffffff80,
+    0 24px 80px #10271e40;
+  container-type: size;
+}
+
+@media (max-width: 480px) {
+  :host {
+    width: min(100vw, calc(100dvh * 9 / 16));
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,79 @@
+<main id="main-content" class="login-page">
+  <section class="login-content" aria-labelledby="page-title">
+    <a class="brand" routerLink="/home" aria-label="Sportfication home">
+      <span class="brand-icon" aria-hidden="true">s<span class="brand-dot">.</span></span>
+      <span>sportfication</span>
+    </a>
+
+    <div class="introduction">
+      <p class="eyebrow">GET BACK IN THE GAME</p>
+      <h1 id="page-title">Welcome back</h1>
+      <p>Your next move starts here. Log in to your account.</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          inputmode="email"
+          autocapitalize="none"
+          spellcheck="false"
+          placeholder="you@example.com"
+          [attr.aria-invalid]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
+          [attr.aria-describedby]="
+            loginForm.controls.email.touched && loginForm.controls.email.invalid
+              ? 'email-error'
+              : null
+          "
+        />
+        @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+          <p id="email-error" class="field-error">Enter a valid email address.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input
+            id="password"
+            [type]="passwordVisible() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            [attr.aria-invalid]="
+              loginForm.controls.password.touched && loginForm.controls.password.invalid
+            "
+            [attr.aria-describedby]="
+              loginForm.controls.password.touched && loginForm.controls.password.invalid
+                ? 'password-error'
+                : null
+            "
+          />
+          <button
+            class="password-toggle"
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="passwordVisible()"
+          >
+            {{ passwordVisible() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <p id="password-error" class="field-error">Enter your password.</p>
+        }
+      </div>
+
+      <a class="forgot-password" routerLink="/forgot-password">Forgot password?</a>
+      <button class="submit-button" type="submit">Log in <span aria-hidden="true">↗</span></button>
+      <p class="status-message" role="status">{{ statusMessage() }}</p>
+    </form>
+
+    <p class="sign-up">New to Sportfication? <a routerLink="/sign-up">Create account</a></p>
+    <p class="footer-note">MORE SPORT. MORE YOU.</p>
+  </section>
+</main>
