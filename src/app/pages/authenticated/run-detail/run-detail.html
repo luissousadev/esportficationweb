@@ -34,13 +34,48 @@
           </div>
         </dl>
       </section>
+      @if (run.gapSeconds) {
+        <p class="card muted">
+          O GPS ficou sem sinal por {{ run.gapSeconds | duration }}. A distância desse trecho não
+          foi registrada e não entra no ritmo.
+        </p>
+      }
+      @if (run.route?.length) {
+        <section class="card" aria-labelledby="route-title">
+          <h2 id="route-title">Percurso</h2>
+          <app-route-map [segments]="run.route ?? []" />
+        </section>
+      }
       <p class="card muted">
         {{
           counts()
             ? 'Esta corrida conta para a sua meta semanal.'
-            : 'Esta corrida não foi concluída, por isso não conta para a sua meta semanal.'
+            : run.source === 'gps'
+              ? 'O GPS não mediu a distância desta corrida, por isso ela não conta para a sua meta semanal.'
+              : 'Esta corrida não foi concluída, por isso não conta para a sua meta semanal.'
         }}
       </p>
+      @if (run.source === 'gps') {
+        @if (confirmingRemoval()) {
+          <section class="card" role="alert">
+            <h2>Apagar esta corrida?</h2>
+            <p>Os dados e o percurso serão apagados deste navegador. Não dá para desfazer.</p>
+            <div class="actions">
+              <button class="button danger" type="button" (click)="remove(run.id)">Apagar</button>
+              <button class="button secondary" type="button" (click)="confirmingRemoval.set(false)">
+                Cancelar
+              </button>
+            </div>
+            @if (removalFailed()) {
+              <p>Não foi possível apagar. Tente de novo.</p>
+            }
+          </section>
+        } @else {
+          <button class="button secondary" type="button" (click)="confirmingRemoval.set(true)">
+            Apagar corrida
+          </button>
+        }
+      }
     } @else {
       <div class="card">
         <h2>Corrida não encontrada</h2>

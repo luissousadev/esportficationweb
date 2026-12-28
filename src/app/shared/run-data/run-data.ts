@@ -18,7 +18,13 @@ import { RunStore } from '../../core/runs/run.store';
       }
       @case ('ready') {
         <ng-content />
-        <p class="demo-note">Dados de demonstração. Estas corridas são fictícias.</p>
+        <p class="demo-note">
+          {{
+            store.isRecorded()
+              ? 'Corridas registradas por GPS e salvas só neste navegador.'
+              : 'Dados de demonstração. Estas corridas são fictícias.'
+          }}
+        </p>
       }
     }
   `,

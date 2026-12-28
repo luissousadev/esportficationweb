@@ -1,0 +1,194 @@
+<div class="page">
+  <app-page-header heading="Corrida com GPS" backTo="/home" />
+
+  @switch (tracker.error()) {
+    @case ('denied') {
+      <section class="card" role="alert">
+        <h2>A localização não está permitida</h2>
+        <p>
+          Sem ela o app não mede a corrida. Para permitir, abra as configurações deste site no
+          navegador, libere a localização e tente de novo.
+          @if (tracker.session()) {
+            Sua corrida ficou pausada e nada foi perdido.
+          }
+        </p>
+      </section>
+    }
+    @case ('unavailable') {
+      <section class="card" role="alert">
+        <h2>Não encontramos sua localização</h2>
+        <p>
+          Confira se o GPS do aparelho está ligado e vá para uma área aberta. Continuamos
+          procurando.
+        </p>
+      </section>
+    }
+    @case ('unsupported') {
+      <section class="card" role="alert">
+        <h2>Este navegador não oferece localização</h2>
+        <p>Abra o endereço seguro do app, que começa com https, em um navegador atualizado.</p>
+      </section>
+    }
+  }
+
+  @if (tracker.session(); as session) {
+    @if (tracker.interrupted()) {
+      <p class="card" role="status">
+        O app foi fechado durante a corrida. Ela está pausada, com o que foi medido até ali.
+      </p>
+    }
+
+    <section class="card metrics" aria-label="Sua corrida">
+      <p class="state">
+        {{
+          session.status === 'running'
+            ? 'Em andamento'
+            : session.status === 'paused'
+              ? 'Pausada'
+              : 'Finalizada'
+        }}
+      </p>
+      <p class="time" role="timer">{{ tracker.elapsedSeconds() | clock }}</p>
+      <dl>
+        <div>
+          <dt>Distância</dt>
+          <dd>{{ tracker.distanceKm() | number: '1.2-2' }} km</dd>
+        </div>
+        <div>
+          <dt>Ritmo médio</dt>
+          <dd>{{ tracker.distanceKm() < 0.05 ? '–' : (measured() | pace) }}</dd>
+        </div>
+      </dl>
+      @if (session.status === 'running') {
+        <p class="muted" role="status">
+          @switch (tracker.gpsSignal()) {
+            @case ('good') {
+              GPS com bom sinal.
+            }
+            @case ('weak') {
+              Sinal de GPS fraco. A distância não está contando.
+            }
+            @case ('lost') {
+              Sem atualização do GPS. A distância não está contando.
+            }
+            @case ('searching') {
+              Procurando o sinal de GPS. A distância ainda não está contando.
+            }
+          }
+        </p>
+      }
+    </section>
+
+    @if (session.status === 'finished') {
+      @if (tracker.saveFailed()) {
+        <section class="card" role="alert">
+          <h2>A corrida ainda não foi salva</h2>
+          <p>O navegador não conseguiu gravar. Libere espaço e tente de novo, sem duplicar.</p>
+          <button class="button" type="button" [disabled]="tracker.saving()" (click)="finish()">
+            Tentar salvar de novo
+          </button>
+        </section>
+      }
+    } @else if (confirming() === 'finish') {
+      <section class="card" role="alert">
+        <h2>Finalizar a corrida?</h2>
+        <p>
+          @if (session.distanceM > 0) {
+            Vamos salvar {{ tracker.distanceKm() | distance }} no seu histórico.
+          } @else {
+            O GPS não mediu distância. A corrida será salva como não concluída e não conta para a
+            meta.
+          }
+        </p>
+        <div class="actions">
+          <button class="button" type="button" (click)="finish()">Salvar corrida</button>
+          <button class="button secondary" type="button" (click)="confirming.set(null)">
+            Cancelar
+          </button>
+        </div>
+      </section>
+    } @else {
+      <div class="actions controls">
+        @if (session.status === 'running') {
+          <button class="button secondary" type="button" (click)="tracker.pause()">Pausar</button>
+        } @else {
+          <button class="button secondary" type="button" (click)="resume()">Retomar</button>
+        }
+        <button class="button" type="button" (click)="confirming.set('finish')">Finalizar</button>
+      </div>
+    }
+
+    @if (session.segments.length || position()) {
+      <section class="card" aria-labelledby="route-title">
+        <h2 id="route-title">Percurso</h2>
+        <app-route-map [segments]="session.segments" [position]="position()" />
+      </section>
+    }
+
+    @if (session.status === 'running') {
+      <p class="card muted">
+        Mantenha esta página aberta e a tela ligada. Com a tela bloqueada ou em outro aplicativo, o
+        navegador para de medir.
+      </p>
+    } @else if (confirming() === 'discard') {
+      <section class="card" role="alert">
+        <h2>Descartar esta corrida?</h2>
+        <p>O tempo e o percurso serão apagados. Não dá para desfazer.</p>
+        <div class="actions">
+          <button class="button danger" type="button" (click)="discard()">Descartar</button>
+          <button class="button secondary" type="button" (click)="confirming.set(null)">
+            Cancelar
+          </button>
+        </div>
+      </section>
+    } @else if (!confirming()) {
+      <button class="button secondary" type="button" (click)="confirming.set('discard')">
+        Descartar corrida
+      </button>
+    }
+  } @else if (tracker.watching()) {
+    <section class="card" aria-labelledby="position-title">
+      <h2 id="position-title">Onde você está</h2>
+      @if (tracker.fix(); as fix) {
+        <p role="status">
+          Localização encontrada, com precisão de {{ fix.accuracyM | number: '1.0-0' }} m.
+          @if (tracker.gpsSignal() !== 'good') {
+            O sinal ainda está fraco. Em uma área aberta, a medição fica melhor.
+          }
+        </p>
+        <app-route-map [segments]="[]" [position]="position()" />
+      } @else {
+        <p role="status">Procurando sua localização…</p>
+      }
+    </section>
+    <button
+      class="button start"
+      type="button"
+      [disabled]="!tracker.fix()"
+      (click)="tracker.start()"
+    >
+      Iniciar corrida
+    </button>
+    <p class="card muted">
+      Mantenha a página aberta e a tela ligada durante a corrida. Com a tela bloqueada, o navegador
+      para de medir.
+    </p>
+  } @else {
+    <section class="card">
+      <h2>Por que pedimos sua localização</h2>
+      <p>
+        Usamos o GPS para saber onde você está e medir distância, ritmo e percurso durante a
+        corrida.
+      </p>
+      <ul>
+        <li>A leitura só começa quando você ativar e para quando você pausar ou finalizar.</li>
+        <li>O percurso fica salvo só neste navegador, e você pode apagar cada corrida.</li>
+        <li>O navegador vai pedir sua permissão. Você pode recusar e usar o resto do app.</li>
+      </ul>
+    </section>
+    <button class="button start" type="button" (click)="tracker.locate()">
+      {{ tracker.error() ? 'Tentar de novo' : 'Ativar localização' }}
+    </button>
+    <a class="button secondary" routerLink="/home">Agora não</a>
+  }
+</div>

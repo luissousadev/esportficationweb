@@ -6,6 +6,7 @@ import { MilestoneService } from '../../../core/milestones/milestone.service';
 import { ProfileService } from '../../../core/profile/profile.service';
 import { answerLabel } from '../../../core/profile/runner-questions';
 import { ProgressService } from '../../../core/progress/progress.service';
+import { RunTracker } from '../../../core/tracking/run-tracker';
 import { DistancePipe, PacePipe } from '../../../shared/format.pipes';
 import { RunData } from '../../../shared/run-data/run-data';
 
@@ -20,6 +21,7 @@ export class HomePage implements OnDestroy {
   protected readonly profile = inject(ProfileService).profile;
   protected readonly milestone = inject(MilestoneService);
   protected readonly progress = inject(ProgressService);
+  protected readonly tracker = inject(RunTracker);
   protected readonly dateFormat = "EEEE, d 'de' MMMM";
   protected readonly name = computed(() => this.profile()?.displayName || this.auth.user()?.name);
 

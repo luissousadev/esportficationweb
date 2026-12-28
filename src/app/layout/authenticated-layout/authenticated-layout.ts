@@ -1,15 +1,25 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MilestoneService } from '../../core/milestones/milestone.service';
+import { RunTracker } from '../../core/tracking/run-tracker';
+import { ClockPipe } from '../../shared/format.pipes';
 
 /** Scrollable page area with the main tabs fixed at the bottom. */
 @Component({
   selector: 'app-authenticated-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ClockPipe, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './authenticated-layout.html',
   styleUrl: './authenticated-layout.css',
 })
 export class AuthenticatedLayout {
+  private readonly router = inject(Router);
+  protected readonly tracker = inject(RunTracker);
+  /** The run screen already shows the run. */
+  protected readonly showActiveRun = computed(
+    () =>
+      this.tracker.session()?.status === 'running' &&
+      this.router.lastSuccessfulNavigation()?.finalUrl?.toString() !== '/run',
+  );
   protected readonly tabs = [
     { path: '/home', label: 'Início', icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4Z' },
     { path: '/history', label: 'Histórico', icon: 'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1' },

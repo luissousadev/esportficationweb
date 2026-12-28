@@ -16,6 +16,8 @@ export class RunStore {
 
   readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   readonly runs = signal<readonly Run[]>([]);
+  /** True when the runs were recorded by GPS. They are never mixed with the fictional ones. */
+  readonly isRecorded = computed(() => this.runs().some((run) => run.source === 'gps'));
   readonly statusFilter = signal<StatusFilter>('all');
   readonly weekFilter = signal<WeekFilter>('this-week');
 
@@ -28,6 +30,26 @@ export class RunStore {
         void this.load();
       });
     });
+  }
+
+  /** Returns false when the run could not be saved. */
+  async save(userId: string, run: Run): Promise<boolean> {
+    return this.change(() => this.repository.save(userId, run));
+  }
+
+  async remove(runId: string): Promise<boolean> {
+    const userId = this.userId();
+    return !!userId && this.change(() => this.repository.remove(userId, runId));
+  }
+
+  private async change(action: () => Promise<void>): Promise<boolean> {
+    try {
+      await action();
+    } catch {
+      return false;
+    }
+    void this.load();
+    return true;
   }
 
   async load(): Promise<void> {

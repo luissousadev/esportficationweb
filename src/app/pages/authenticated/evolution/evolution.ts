@@ -22,8 +22,8 @@ export class EvolutionPage {
 
   protected readonly days = computed(() =>
     Array.from({ length: 7 }, (_, index) => {
-      const date = addDays(this.progress.weekStart, index);
-      const runs = runsInWeek(this.store.runs(), this.progress.weekStart).filter(
+      const date = addDays(this.progress.weekStart(), index);
+      const runs = runsInWeek(this.store.runs(), this.progress.weekStart()).filter(
         (run) => new Date(run.startedAt).getDate() === date.getDate(),
       );
       const state = runs.some(isValidRun) ? 'completed' : runs.length ? 'incomplete' : 'none';

@@ -21,12 +21,12 @@ npm test -- --watch=false
 ```text
 src/app/
   core/          business rules, services, and data contracts
-    auth/ game-profile/ milestones/ platform/ profile/ progress/ runs/
+    auth/ game-profile/ milestones/ platform/ profile/ progress/ runs/ tracking/
   layout/        tab bar of the authenticated screens
-  shared/        page header, run states, and format pipes
+  shared/        page header, run states, route map, and format pipes
   pages/
     authenticated/
-      home/ history/ run-detail/ evolution/ profile/ goal/ game-profile/ onboarding/
+      home/ run/ history/ run-detail/ evolution/ profile/ goal/ game-profile/ onboarding/
     unauthenticated/
       login/ forgot-password/ sign-up/
   app.config.ts
@@ -40,6 +40,7 @@ Each page owns its component, template, and specific styles. Authenticated pages
 | URL                 | Page group      | Back opens                                 |
 | ------------------- | --------------- | ------------------------------------------ |
 | `/home`             | Authenticated   | None (root)                                |
+| `/run`              | Authenticated   | `/home`                                    |
 | `/history`          | Authenticated   | `/home`                                    |
 | `/history/:id`      | Authenticated   | `/history`                                 |
 | `/evolution`        | Authenticated   | `/home`                                    |
@@ -55,7 +56,7 @@ The root and unknown URLs redirect to `/login`. New inner pages must include a B
 
 ## Prototype scope
 
-Covers the "Sprint 0 / Mockup" cut of the agile backlog v1.0: US01, US02, US03, US06, US07, and US15 (backlog v1.1), plus US08 and parts of US10. Everything is fictional. GPS (US04, US05, US09, US12), the pilot (US11), and EP06 are not implemented.
+Covers the "Sprint 0 / Mockup" cut of the agile backlog v1.0: US01, US02, US03, US06, US07, and US15 (backlog v1.1), plus US08 and parts of US10. Everything is fictional. The GPS run covers US04, US05, and the location part of US09. The test on real devices (US12), the pilot (US11), and EP06 are not done.
 
 ### Onboarding
 
@@ -73,6 +74,19 @@ On the first access, the login button and `/sign-up` open three questions, one p
 - These include health data. They are saved only in this browser, are not logged or sent anywhere, and can be edited or deleted. Use fictional data in the prototype.
 - The app does not use the conditions to suggest training. Define the legal basis, consent, retention, and professional review before connecting a backend or suggesting anything.
 - The accepted ranges (age 10 to 110, 20 to 300 kg, 100 to 250 cm) only catch typing mistakes and are provisional.
+
+### GPS run
+
+`/run` explains why the location is needed, asks for permission after a tap, shows where the user is, and records time, distance, pace, and route.
+
+- Pauses do not count. The capture stops on pause, at the end, and when the permission is revoked.
+- Weak readings (worse than 35 m), noise, and impossible jumps do not become distance. After 30 seconds without a good reading, the stretch is left out of the distance and the pace, and the run says so. These limits (`core/tracking/run-session.ts`) are provisional until US12.
+- A run without measured distance is saved as not completed, with no distance.
+- Finishing is idempotent by session id. If saving fails, the run stays open to try again. A page closed during a run brings it back paused.
+- Recorded runs replace the fictional ones on every screen and use the real date, so they are never added up. Deleting all of them brings the demo back.
+- Routes are personal data. They stay in this browser, are not logged or sent, and can be deleted with the run.
+- The street map is off by default. When the user turns it on, the browser loads tiles from OpenStreetMap, which then knows the region on the screen. Follow its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and choose a provider with a service agreement before a real launch.
+- Browsers only give the location on HTTPS or localhost, and stop it when the screen is locked or the page is in background. The app keeps the screen on when the browser allows it, but does not promise background capture.
 
 ### Demo scenarios
 

@@ -1,4 +1,9 @@
 <main id="main-content" class="content"><router-outlet /></main>
+@if (showActiveRun()) {
+  <a class="active-run" routerLink="/run">
+    Corrida em andamento: {{ tracker.elapsedSeconds() | clock }}
+  </a>
+}
 <nav aria-label="Navegação principal">
   @for (tab of tabs; track tab.path) {
     <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page">

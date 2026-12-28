@@ -3,6 +3,7 @@ import { AuthService } from '../auth/auth.service';
 import { GameProfileService } from '../game-profile/game-profile.service';
 import { readStored, writeStored } from '../platform/storage';
 import { ProfileService } from '../profile/profile.service';
+import { RunStore } from '../runs/run.store';
 import { ProgressService } from '../progress/progress.service';
 
 /**
@@ -17,14 +18,19 @@ export class MilestoneService {
   private readonly profile = inject(ProfileService).profile;
   private readonly isProfileComplete = inject(GameProfileService).isComplete;
   private readonly auth = inject(AuthService);
-  private readonly userId = computed(() => this.auth.user()?.id);
+  private readonly isRecorded = inject(RunStore).isRecorded;
+  /** Fictional runs never earn the milestone of the recorded ones. */
+  private readonly key = computed(() => {
+    const id = this.auth.user()?.id;
+    return id ? storageKey(id) + (this.isRecorded() ? '.gps' : '') : null;
+  });
 
   private readonly earned = linkedSignal(() => {
-    const id = this.userId();
-    return !!id && readStored(storageKey(id)) === true;
+    const key = this.key();
+    return !!key && readStored(key) === true;
   });
   private readonly pendingCelebration = linkedSignal({
-    source: this.userId,
+    source: this.key,
     computation: () => false,
   });
 
@@ -37,11 +43,11 @@ export class MilestoneService {
 
   constructor() {
     effect(() => {
-      const id = this.userId();
-      if (!id || !this.isActive() || !this.progress.goal()?.reached) return;
+      const key = this.key();
+      if (!key || !this.isActive() || !this.progress.goal()?.reached) return;
       untracked(() => {
         if (this.earned()) return;
-        writeStored(storageKey(id), true);
+        writeStored(key, true);
         this.earned.set(true);
         this.pendingCelebration.set(true);
       });

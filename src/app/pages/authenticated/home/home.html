@@ -2,7 +2,7 @@
   <header class="welcome">
     <img src="logo.png" width="52" height="51" alt="Sportfication" />
     <div>
-      <p class="muted">{{ progress.today | date: dateFormat }}</p>
+      <p class="muted">{{ progress.today() | date: dateFormat }}</p>
       <h1>Olá, {{ name() }}</h1>
     </div>
   </header>
@@ -17,6 +17,14 @@
         </button>
       </section>
     }
+
+    <section class="card">
+      <h2>{{ tracker.session() ? 'Sua corrida está aberta' : 'Vai correr agora?' }}</h2>
+      <p>Acompanhe tempo, distância e percurso com o GPS do celular.</p>
+      <a class="button" routerLink="/run">
+        {{ tracker.session() ? 'Voltar para a corrida' : 'Correr com GPS' }}
+      </a>
+    </section>
 
     @if (!profile()) {
       <section class="card">

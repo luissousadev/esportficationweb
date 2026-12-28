@@ -95,6 +95,10 @@ a:focus-visible {
   text-decoration: none;
   cursor: pointer;
 }
+.button.danger {
+  border-color: var(--color-red);
+  background: var(--color-red);
+}
 .button.secondary {
   background: #fff;
   color: var(--color-navy);

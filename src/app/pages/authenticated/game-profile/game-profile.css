@@ -97,7 +97,3 @@ legend {
 .error:empty {
   display: none;
 }
-.danger {
-  border-color: var(--color-red);
-  background: var(--color-red);
-}

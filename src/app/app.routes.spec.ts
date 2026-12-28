@@ -19,6 +19,7 @@ describe('Application routes', () => {
     ['/forgot-password', '/forgot-password', 'Esqueceu a senha?'],
     ['/sign-up', '/sign-up', 'Crie sua conta'],
     ['/home', '/home', 'Olá, Alex Demo'],
+    ['/run', '/run', 'Corrida com GPS'],
     ['/history', '/history', 'Histórico'],
     ['/evolution', '/evolution', 'Evolução'],
     ['/profile', '/profile', 'Perfil'],
@@ -48,6 +49,7 @@ describe('Application routes', () => {
   it.each([
     ['/forgot-password', '/login'],
     ['/sign-up', '/login'],
+    ['/run', '/home'],
     ['/history', '/home'],
     ['/history/demo-1', '/history'],
     ['/evolution', '/home'],

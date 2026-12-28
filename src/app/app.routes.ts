@@ -46,6 +46,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/authenticated/home/home').then((m) => m.HomePage),
       },
       {
+        path: 'run',
+        title: 'Corrida com GPS | Sportfication',
+        loadComponent: () => import('./pages/authenticated/run/run').then((m) => m.RunPage),
+      },
+      {
         path: 'history',
         title: 'Histórico | Sportfication',
         loadComponent: () =>

@@ -6,4 +6,7 @@ import { Run } from './run.models';
 @Injectable({ providedIn: 'root', useExisting: MockRunRepository })
 export abstract class RunRepository {
   abstract list(userId: string): Promise<Run[]>;
+  /** Saving the same id again replaces the run. Rejects when it could not be saved. */
+  abstract save(userId: string, run: Run): Promise<void>;
+  abstract remove(userId: string, runId: string): Promise<void>;
 }

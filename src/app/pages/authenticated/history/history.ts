@@ -27,7 +27,7 @@ export class HistoryPage {
         ? runs
         : runsInWeek(
             runs,
-            week === 'this-week' ? this.progress.weekStart : this.progress.lastWeekStart,
+            week === 'this-week' ? this.progress.weekStart() : this.progress.lastWeekStart(),
           );
     return inPeriod.filter((run) => status === 'all' || run.status === status);
   });
