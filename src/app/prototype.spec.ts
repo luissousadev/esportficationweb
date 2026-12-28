@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { appConfig } from './app.config';
 import { AuthService } from './core/auth/auth.service';
+import { GameProfile } from './core/game-profile/game-profile';
+import { GameProfileService } from './core/game-profile/game-profile.service';
 import { MilestoneService } from './core/milestones/milestone.service';
 import { ProfileService, RunnerProfile } from './core/profile/profile.service';
 import { DEMO_SCENARIO, DemoScenario } from './core/runs/demo-scenario';
@@ -17,6 +19,13 @@ const PROFILE: RunnerProfile = {
   objective: 'pace',
   weeklyTarget: 3,
   showAchievements: true,
+};
+
+const GAME_PROFILE: GameProfile = {
+  birthDate: '1990-05-10',
+  weightKg: 70.5,
+  heightCm: 175,
+  conditions: null,
 };
 
 describe('Prototype flow', () => {
@@ -111,6 +120,7 @@ describe('Prototype flow', () => {
 
   it('should celebrate the first goal week only once', async () => {
     await start('goal-reached');
+    TestBed.inject(GameProfileService).save(GAME_PROFILE);
     await open('/home');
     expect(text()).toContain('3/3');
     expect(text()).toContain('Não precisa fazer mais nada');
@@ -265,6 +275,71 @@ describe('Prototype flow', () => {
     await open('/home');
     expect(text()).toContain('0/3');
     expect(text()).toContain('Faltam 3 corridas.');
+  });
+
+  it('should start the game only after the profile is complete', async () => {
+    await start('goal-reached');
+    await open('/home');
+    expect(text()).toContain('3/3');
+    expect(text()).toContain('Comece a gamificação');
+    expect(TestBed.inject(MilestoneService).isEarned()).toBe(false);
+
+    await click('Completar perfil');
+    const type = (id: string, value: string) => {
+      const field = root().querySelector<HTMLInputElement>(`#${id}`)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+    };
+    await click('Salvar perfil');
+    expect(text()).toContain('Digite uma data de nascimento válida.');
+    expect(text()).toContain('Digite o peso em quilos');
+    expect(text()).toContain('Digite a altura em centímetros');
+    expect(text()).toContain('Escolha uma opção.');
+
+    type('birth-date', '1990-05-10');
+    type('weight', '70,5');
+    type('height', '175');
+    root().querySelectorAll<HTMLInputElement>('input[type=radio]')[1].click();
+    await harness.fixture.whenStable();
+    await click('Salvar perfil');
+    expect(text()).toContain('Descreva a condição');
+    type('conditions', ' Dor no joelho ');
+
+    await click('Voltar');
+    await open('/complete-profile');
+    expect(root().querySelector<HTMLInputElement>('#weight')!.value).toBe('70,5');
+    await click('Salvar perfil');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/profile'));
+    await harness.fixture.whenStable();
+    expect(text()).toContain('36 anos');
+    expect(text()).toContain('70,5 kg');
+    expect(text()).toContain('175 cm');
+    expect(text()).toContain('Dor no joelho');
+
+    await open('/home');
+    expect(text()).toContain('Primeira semana com a meta batida');
+    expect(text()).not.toContain('Comece a gamificação');
+
+    await start('goal-reached');
+    expect(TestBed.inject(GameProfileService).profile()).toEqual({
+      ...GAME_PROFILE,
+      conditions: 'Dor no joelho',
+    });
+  });
+
+  it('should delete the game profile only after a confirmation', async () => {
+    await start();
+    const game = TestBed.inject(GameProfileService);
+    game.save(GAME_PROFILE);
+    await open('/complete-profile');
+    await click('Apagar meus dados');
+    await click('Cancelar');
+    expect(game.isComplete()).toBe(true);
+    await click('Apagar meus dados');
+    await click('Apagar');
+    expect(game.isComplete()).toBe(false);
+    expect(JSON.stringify({ ...localStorage })).not.toContain('birthDate');
+    expect(TestBed.inject(ProfileService).profile()).toEqual(PROFILE);
   });
 
   it('should keep an unsaved goal and save an edited one across reloads', async () => {

@@ -68,7 +68,14 @@
       }
     </section>
 
-    @if (milestone.enabled()) {
+    @if (milestone.needsProfile()) {
+      <section class="card">
+        <h2>Conquista pessoal</h2>
+        <p>Complete seu perfil para começar a gamificação.</p>
+        <a class="button" routerLink="/complete-profile">Completar perfil</a>
+      </section>
+    }
+    @if (milestone.isActive()) {
       <section class="card" aria-labelledby="milestone-title">
         <h2 id="milestone-title">Conquista pessoal</h2>
         <p>

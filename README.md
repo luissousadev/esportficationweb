@@ -21,12 +21,12 @@ npm test -- --watch=false
 ```text
 src/app/
   core/          business rules, services, and data contracts
-    auth/ milestones/ platform/ profile/ progress/ runs/
+    auth/ game-profile/ milestones/ platform/ profile/ progress/ runs/
   layout/        tab bar of the authenticated screens
   shared/        page header, run states, and format pipes
   pages/
     authenticated/
-      home/ history/ run-detail/ evolution/ profile/ goal/ onboarding/
+      home/ history/ run-detail/ evolution/ profile/ goal/ game-profile/ onboarding/
     unauthenticated/
       login/ forgot-password/ sign-up/
   app.config.ts
@@ -45,6 +45,7 @@ Each page owns its component, template, and specific styles. Authenticated pages
 | `/evolution`        | Authenticated   | `/home`                                    |
 | `/profile`          | Authenticated   | `/home`                                    |
 | `/goal`             | Authenticated   | `/profile`                                 |
+| `/complete-profile` | Authenticated   | `/profile`                                 |
 | `/onboarding/:step` | Authenticated   | Previous step, then `/login` or `/profile` |
 | `/login`            | Unauthenticated | None (root)                                |
 | `/forgot-password`  | Unauthenticated | `/login`                                   |
@@ -65,24 +66,32 @@ On the first access, the login button and `/sign-up` open three questions, one p
 - The answers can be edited from the profile. Leaving before the end shows the questions again on the next login.
 - Inner pages still open without a profile, and Home invites the user to answer.
 
+### Complete profile and gamification
+
+`/complete-profile` asks for birth date, weight (kg), height (cm), and limitations or illnesses ("none" is a valid answer). The gamification, which today is only the milestone, starts when the four are filled in. The goal, history, and evolution do not depend on it.
+
+- These include health data. They are saved only in this browser, are not logged or sent anywhere, and can be edited or deleted. Use fictional data in the prototype.
+- The app does not use the conditions to suggest training. Define the legal basis, consent, retention, and professional review before connecting a backend or suggesting anything.
+- The accepted ranges (age 10 to 110, 20 to 300 kg, 100 to 250 cm) only catch typing mistakes and are provisional.
+
 ### Demo scenarios
 
 The clock is fixed at Saturday, December 26, 2026 (`core/platform/clock.ts`). The demo account has a weekly goal of 3, two completed runs (5 km and 8 km), and one not completed. New accounts start without runs or a goal.
 
 Open the app with one of these parameters to show other situations. The choice lasts until the tab closes.
 
-| Parameter                | Situation                                     |
-| ------------------------ | --------------------------------------------- |
-| `?scenario=default`      | 2/3 runs, 67%                                 |
-| `?scenario=goal-reached` | 3/3 runs and the milestone                    |
-| `?scenario=empty`        | No runs                                       |
-| `?scenario=error`        | First load fails, then "Tentar de novo" works |
+| Parameter                | Situation                                              |
+| ------------------------ | ------------------------------------------------------ |
+| `?scenario=default`      | 2/3 runs, 67%                                          |
+| `?scenario=goal-reached` | 3/3 runs, and the milestone if the profile is complete |
+| `?scenario=empty`        | No runs                                                |
+| `?scenario=error`        | First load fails, then "Tentar de novo" works          |
 
 Provisional rules, pending confirmation by the Product Owner:
 
 - A valid run is completed and has distance and duration. Each run counts once.
 - The week goes from Monday to Sunday, in local time.
-- The only milestone is the first week in which the weekly goal is reached. It is celebrated once per account, and can be turned off in the profile.
+- The only milestone is the first week in which the weekly goal is reached. It requires the complete profile, is celebrated once per account, and can be turned off in the profile.
 
 Known limits: the goal, preferences, and milestone are saved only in the browser, and `RunRepository` still points to the mock adapter. Point it to an API adapter when the backend exists.
 

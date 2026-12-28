@@ -23,6 +23,7 @@ describe('Application routes', () => {
     ['/evolution', '/evolution', 'Evolução'],
     ['/profile', '/profile', 'Perfil'],
     ['/account', '/profile', 'Perfil'],
+    ['/complete-profile', '/complete-profile', 'Completar perfil'],
     ['/goal', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
     ['/onboarding', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
     ['/onboarding/3', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
@@ -51,6 +52,7 @@ describe('Application routes', () => {
     ['/history/demo-1', '/history'],
     ['/evolution', '/home'],
     ['/profile', '/home'],
+    ['/complete-profile', '/profile'],
     ['/onboarding', '/login'],
   ])('Back on %s should open %s', async (url, parentUrl) => {
     const harness = await RouterTestingHarness.create();

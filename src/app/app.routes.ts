@@ -70,6 +70,12 @@ export const routes: Routes = [
           import('./pages/authenticated/profile/profile').then((m) => m.ProfilePage),
       },
       {
+        path: 'complete-profile',
+        title: 'Completar perfil | Sportfication',
+        loadComponent: () =>
+          import('./pages/authenticated/game-profile/game-profile').then((m) => m.GameProfilePage),
+      },
+      {
         path: 'goal',
         title: 'Minha meta | Sportfication',
         canActivate: [profileGuard],

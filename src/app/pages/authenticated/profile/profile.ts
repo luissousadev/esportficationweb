@@ -1,13 +1,15 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { GameProfileService } from '../../../core/game-profile/game-profile.service';
 import { ProfileService } from '../../../core/profile/profile.service';
 import { answerLabel } from '../../../core/profile/runner-questions';
 import { PageHeader } from '../../../shared/page-header/page-header';
 
 @Component({
   selector: 'app-profile-page',
-  imports: [PageHeader, RouterLink],
+  imports: [DecimalPipe, PageHeader, RouterLink],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
 })
@@ -15,6 +17,8 @@ export class ProfilePage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly profiles = inject(ProfileService);
+
+  protected readonly game = inject(GameProfileService);
 
   protected readonly user = this.auth.user;
   protected readonly profile = this.profiles.profile;

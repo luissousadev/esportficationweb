@@ -15,6 +15,34 @@
     </dl>
   </section>
 
+  <section class="card" aria-labelledby="game-title">
+    <h2 id="game-title">Perfil do jogo</h2>
+    @if (game.profile(); as data) {
+      <dl class="details">
+        <div>
+          <dt>Idade</dt>
+          <dd>{{ game.age() }} anos</dd>
+        </div>
+        <div>
+          <dt>Peso</dt>
+          <dd>{{ data.weightKg | number: '1.0-1' }} kg</dd>
+        </div>
+        <div>
+          <dt>Altura</dt>
+          <dd>{{ data.heightCm | number: '1.0-1' }} cm</dd>
+        </div>
+        <div>
+          <dt>Limitações ou enfermidades</dt>
+          <dd>{{ data.conditions ?? 'Nenhuma' }}</dd>
+        </div>
+      </dl>
+      <a class="button secondary" routerLink="/complete-profile">Editar ou apagar</a>
+    } @else {
+      <p>Falta completar seu perfil para a gamificação começar.</p>
+      <a class="button" routerLink="/complete-profile">Completar perfil</a>
+    }
+  </section>
+
   @if (profile(); as profile) {
     <section class="card" aria-labelledby="runner-title">
       <h2 id="runner-title">Meu ponto de partida</h2>
@@ -71,14 +99,14 @@
       </label>
     </section>
   }
-  @if (profiles.saveFailed()) {
+  @if (profiles.saveFailed() || game.storageFailed()) {
     <p class="card" role="alert">
-      Este navegador não conseguiu salvar suas mudanças. Elas serão perdidas ao recarregar.
+      Este navegador não conseguiu gravar suas mudanças. Ao recarregar, elas podem se perder.
     </p>
   }
 
   <button class="button secondary" type="button" (click)="logout()">Sair</button>
   <p class="muted note">
-    Protótipo com dados de demonstração. Sua meta fica salva só neste navegador.
+    Protótipo com dados de demonstração. Seus dados ficam salvos só neste navegador.
   </p>
 </div>

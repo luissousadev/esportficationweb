@@ -1,0 +1,130 @@
+<div class="page">
+  <app-page-header heading="Completar perfil" backTo="/profile" />
+  <p class="muted intro">
+    A gamificação começa quando estes quatro dados estiverem preenchidos. No futuro, eles também vão
+    ajudar nas sugestões de treino.
+  </p>
+  <p class="card privacy">
+    <strong>Seus dados ficam só neste navegador.</strong> Você pode editar ou apagar quando quiser.
+    Este é um protótipo: prefira dados fictícios.
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="birth-date">Data de nascimento</label>
+      <input
+        id="birth-date"
+        type="date"
+        formControlName="birthDate"
+        [attr.aria-invalid]="isInvalid('birthDate')"
+        aria-describedby="birth-date-error"
+      />
+      <p id="birth-date-error" class="error">
+        @if (isInvalid('birthDate')) {
+          Digite uma data de nascimento válida.
+        }
+      </p>
+    </div>
+
+    <div class="pair">
+      <div class="field">
+        <label for="weight">Peso (kg)</label>
+        <input
+          id="weight"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="70,5"
+          formControlName="weight"
+          [attr.aria-invalid]="isInvalid('weight')"
+          aria-describedby="weight-error"
+        />
+        <p id="weight-error" class="error">
+          @if (isInvalid('weight')) {
+            Digite o peso em quilos, como 70,5.
+          }
+        </p>
+      </div>
+      <div class="field">
+        <label for="height">Altura (cm)</label>
+        <input
+          id="height"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="175"
+          formControlName="height"
+          [attr.aria-invalid]="isInvalid('height')"
+          aria-describedby="height-error"
+        />
+        <p id="height-error" class="error">
+          @if (isInvalid('height')) {
+            Digite a altura em centímetros, como 175.
+          }
+        </p>
+      </div>
+    </div>
+
+    <fieldset aria-describedby="has-conditions-error">
+      <legend>Você tem alguma limitação ou enfermidade?</legend>
+      <label class="option">
+        <input type="radio" formControlName="hasConditions" [value]="false" />
+        Nenhuma
+      </label>
+      <label class="option">
+        <input type="radio" formControlName="hasConditions" [value]="true" />
+        Sim, quero informar
+      </label>
+      <p id="has-conditions-error" class="error">
+        @if (isInvalid('hasConditions')) {
+          Escolha uma opção.
+        }
+      </p>
+    </fieldset>
+
+    @if (form.controls.hasConditions.value) {
+      <div class="field">
+        <label for="conditions">O que devemos considerar?</label>
+        <textarea
+          id="conditions"
+          rows="3"
+          formControlName="conditions"
+          [attr.maxlength]="conditionsLength"
+          placeholder="Ex.: dor no joelho direito"
+          [attr.aria-invalid]="isInvalid('conditions')"
+          aria-describedby="conditions-note conditions-error"
+        ></textarea>
+        <p id="conditions-note" class="muted note">
+          O app ainda não usa esta informação para sugerir treinos e não substitui a orientação de
+          um profissional de saúde.
+        </p>
+        <p id="conditions-error" class="error">
+          @if (isInvalid('conditions')) {
+            Descreva a condição ou escolha "Nenhuma".
+          }
+        </p>
+      </div>
+    }
+
+    <button class="button" type="submit">Salvar perfil</button>
+  </form>
+
+  @if (service.isComplete()) {
+    @if (confirmingRemoval()) {
+      <section class="card" role="alert">
+        <h2>Apagar estes dados?</h2>
+        <p>Não dá para desfazer. A gamificação para até você preencher de novo.</p>
+        <div class="actions">
+          <button class="button danger" type="button" (click)="remove()">Apagar</button>
+          <button class="button secondary" type="button" (click)="confirmingRemoval.set(false)">
+            Cancelar
+          </button>
+        </div>
+      </section>
+    } @else {
+      <button class="button secondary" type="button" (click)="confirmingRemoval.set(true)">
+        Apagar meus dados
+      </button>
+    }
+  }
+</div>

@@ -99,5 +99,13 @@
         <a class="button" routerLink="/goal">Definir minha meta</a>
       </section>
     }
+
+    @if (milestone.needsProfile()) {
+      <section class="card">
+        <h2>Comece a gamificação</h2>
+        <p>Complete seu perfil com idade, peso, altura e condições de saúde.</p>
+        <a class="button secondary" routerLink="/complete-profile">Completar perfil</a>
+      </section>
+    }
   </app-run-data>
 </div>
