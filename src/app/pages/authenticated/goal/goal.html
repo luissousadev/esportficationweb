@@ -1,0 +1,63 @@
+<div class="page">
+  <app-page-header
+    [heading]="onboarding() ? 'Monte seu plano' : 'Minha meta'"
+    [backTo]="onboarding() ? '/home' : '/profile'"
+  />
+  <p class="muted intro">Sua meta é pessoal, e você pode mudá-la quando quiser.</p>
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="display-name">Como podemos chamar você? (opcional)</label>
+      <input
+        id="display-name"
+        type="text"
+        formControlName="displayName"
+        autocomplete="nickname"
+        maxlength="40"
+      />
+    </div>
+
+    <fieldset aria-describedby="runner-type-error">
+      <legend>O que move você?</legend>
+      @for (type of runnerTypes; track type.value) {
+        <label class="option">
+          <input type="radio" formControlName="runnerType" [value]="type.value" />
+          <span
+            ><strong>{{ type.label }}</strong
+            ><small>{{ type.hint }}</small></span
+          >
+        </label>
+      }
+      <p id="runner-type-error" class="error">
+        @if (isInvalid('runnerType')) {
+          Escolha o que move você.
+        }
+      </p>
+    </fieldset>
+
+    <div class="field">
+      <label for="weekly-target">Corridas por semana</label>
+      <select
+        id="weekly-target"
+        formControlName="weeklyTarget"
+        [attr.aria-invalid]="isInvalid('weeklyTarget')"
+        aria-describedby="weekly-target-error"
+      >
+        <option [ngValue]="null">Escolha um número</option>
+        @for (target of targets; track target) {
+          <option [ngValue]="target">{{ target }}</option>
+        }
+      </select>
+      <p id="weekly-target-error" class="error">
+        @if (isInvalid('weeklyTarget')) {
+          Escolha quantas corridas quer fazer por semana.
+        }
+      </p>
+    </div>
+
+    <button class="button" type="submit">Salvar meta</button>
+    @if (onboarding()) {
+      <a class="button secondary" routerLink="/home">Pular por enquanto</a>
+    }
+  </form>
+</div>

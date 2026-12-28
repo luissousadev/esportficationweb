@@ -1,6 +1,6 @@
 # Sportfication Web
 
-Angular application with TypeScript, plain CSS, standalone components, strict type checking, and lazy-loaded pages. Code, file names, route paths, and initial UI copy use English.
+Angular application with TypeScript, plain CSS, standalone components, strict type checking, and lazy-loaded pages. Code, file names, and route paths use English. All text shown to users is in Brazilian Portuguese (pt-BR), including dates and numbers.
 
 ## Development
 
@@ -20,43 +20,69 @@ npm test -- --watch=false
 
 ```text
 src/app/
-  core/
-    auth/
+  core/          business rules, services, and data contracts
+    auth/ milestones/ platform/ profile/ progress/ runs/
+  layout/        tab bar of the authenticated screens
+  shared/        page header, run states, and format pipes
   pages/
     authenticated/
-      home/
-      account/
+      home/ history/ run-detail/ evolution/ profile/ goal/
     unauthenticated/
-      login/
-      forgot-password/
-      sign-up/
+      login/ forgot-password/ sign-up/
   app.config.ts
   app.routes.ts
 ```
 
-Each page owns its TypeScript component, complete HTML template (including its header and navigation), and CSS stylesheet. Routes load pages directly, without shared layout components. Global CSS contains only base document styles. Use English kebab-case for files, folders, and URLs, PascalCase for classes, and camelCase for variables and methods.
+Each page owns its component, template, and specific styles. Authenticated pages also use the shared header, the tab layout, and the building blocks in `src/styles.css`. Use English kebab-case for files, folders, and URLs, PascalCase for classes, and camelCase for variables and methods.
 
 ## Routes
 
-| URL                | Page group      |
-| ------------------ | --------------- |
-| `/home`            | Authenticated   |
-| `/account`         | Authenticated   |
-| `/login`           | Unauthenticated |
-| `/forgot-password` | Unauthenticated |
-| `/sign-up`         | Unauthenticated |
+| URL                | Page group      | Back opens  |
+| ------------------ | --------------- | ----------- |
+| `/home`            | Authenticated   | None (root) |
+| `/history`         | Authenticated   | `/home`     |
+| `/history/:id`     | Authenticated   | `/history`  |
+| `/evolution`       | Authenticated   | `/home`     |
+| `/profile`         | Authenticated   | `/home`     |
+| `/goal`            | Authenticated   | `/profile`  |
+| `/onboarding`      | Authenticated   | `/home`     |
+| `/login`           | Unauthenticated | None (root) |
+| `/forgot-password` | Unauthenticated | `/login`    |
+| `/sign-up`         | Unauthenticated | `/login`    |
 
-The root and unknown URLs redirect to `/home`. Signed-out users are sent to `/login`, and signed-in users are sent from the unauthenticated pages to `/home`.
+The root and unknown URLs redirect to `/login`. New inner pages must include a Back link. `/account` redirects to `/profile`.
 
-Every page opened from another page has a Back link to its parent: `/forgot-password` and `/sign-up` return to `/login`, and `/account` returns to `/home`. `/login` and `/home` are the root screens and have none. New inner pages must include one.
+## Prototype scope
+
+Covers the "Sprint 0 / Mockup" cut of the agile backlog v1.0: US01, US02, US03, US06, and US07, plus US08 and parts of US10. Everything is fictional. GPS (US04, US05, US09, US12), the pilot (US11), and EP06 are not implemented.
+
+The clock is fixed at Saturday, December 26, 2026 (`core/platform/clock.ts`). The demo account has a weekly goal of 3, two completed runs (5 km and 8 km), and one not completed. New accounts start without runs or a goal.
+
+Open the app with one of these parameters to show other situations. The choice lasts until the tab closes.
+
+| Parameter                | Situation                                     |
+| ------------------------ | --------------------------------------------- |
+| `?scenario=default`      | 2/3 runs, 67%                                 |
+| `?scenario=goal-reached` | 3/3 runs and the milestone                    |
+| `?scenario=empty`        | No runs                                       |
+| `?scenario=error`        | First load fails, then "Tentar de novo" works |
+
+Provisional rules, pending confirmation by the Product Owner:
+
+- A valid run is completed and has distance and duration. Each run counts once.
+- The week goes from Monday to Sunday, in local time.
+- The only milestone is the first week in which the weekly goal is reached. It is celebrated once per account and can be turned off in the profile.
+
+Known limits: the goal, preferences, and milestone are saved only in the browser, and `RunRepository` still points to the mock adapter. Point it to an API adapter when the backend exists.
 
 ## Mock authentication
 
-`src/app/core/auth` simulates a backend. Log in with the fictional account `demo@sportfication.test` / `Demo1234`, or create one at `/sign-up`.
+Login is not required. The login button opens the fictional demo account with one click and ignores the fields, and opening an inner page directly uses the same account.
 
-- Accounts created at `/sign-up` live in memory and disappear when the page reloads. The current session (name and email only) lasts until the tab closes or the user logs out.
+- `/sign-up` still validates its form and creates an account without runs or a goal. Accounts live in memory and disappear when the page reloads. Passwords are never stored.
+- The current session (id, name, and email) lasts until the tab closes or the user logs out.
 - `/forgot-password` only shows the confirmation. No email is sent.
-- Route guards run in the browser and do not protect data. Replace the `AuthService` method bodies with API calls and enforce authorization on the server before production use.
+- Before production use, connect `AuthService` to a backend, make `demoSessionGuard` redirect to `/login`, and enforce authorization on the server.
 
 ## Smartphone frame
 

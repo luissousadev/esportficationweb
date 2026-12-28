@@ -10,40 +10,40 @@
         stroke-linejoin="round"
       />
     </svg>
-    Back
+    Voltar
   </a>
   <section class="auth-content" aria-labelledby="page-title">
-    <a class="brand" routerLink="/login" aria-label="Sportfication login">
+    <a class="brand" routerLink="/login" aria-label="Sportfication, tela de entrada">
       <img src="logo.png" width="88" height="86" alt="" />
       <span>sportfication</span>
     </a>
 
     <div class="introduction">
-      <h1 id="page-title">Join Sportfication</h1>
-      <p>Create your account to get started.</p>
+      <h1 id="page-title">Crie sua conta</h1>
+      <p>Preencha seus dados para começar.</p>
     </div>
 
     <form [formGroup]="signUpForm" (ngSubmit)="submitSignUp()" novalidate>
       <div class="field">
-        <label for="name">Full name</label>
+        <label for="name">Nome completo</label>
         <input
           id="name"
           type="text"
           formControlName="name"
           autocomplete="name"
-          placeholder="Your name"
+          placeholder="Seu nome"
           [attr.aria-invalid]="isInvalid('name')"
           aria-describedby="name-error"
         />
         <p id="name-error" class="field-error">
           @if (isInvalid('name')) {
-            Enter your name.
+            Digite seu nome.
           }
         </p>
       </div>
 
       <div class="field">
-        <label for="email">Email address</label>
+        <label for="email">E-mail</label>
         <input
           id="email"
           type="email"
@@ -51,26 +51,26 @@
           autocomplete="username"
           autocapitalize="none"
           spellcheck="false"
-          placeholder="you@example.com"
+          placeholder="voce@exemplo.com"
           [attr.aria-invalid]="isInvalid('email')"
           aria-describedby="email-error"
         />
         <p id="email-error" class="field-error">
           @if (isInvalid('email')) {
-            Enter a valid email address.
+            Digite um e-mail válido.
           }
         </p>
       </div>
 
       <div class="field">
-        <label for="password">Password</label>
+        <label for="password">Senha</label>
         <div class="password-field">
           <input
             id="password"
             [type]="passwordVisible() ? 'text' : 'password'"
             formControlName="password"
             autocomplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder="Pelo menos 8 caracteres"
             [attr.aria-invalid]="isInvalid('password')"
             aria-describedby="password-error"
           />
@@ -78,42 +78,42 @@
             class="password-toggle"
             type="button"
             (click)="togglePasswordVisibility()"
-            [attr.aria-label]="passwordVisible() ? 'Hide passwords' : 'Show passwords'"
+            [attr.aria-label]="passwordVisible() ? 'Ocultar senhas' : 'Mostrar senhas'"
           >
-            {{ passwordVisible() ? 'Hide' : 'Show' }}
+            {{ passwordVisible() ? 'Ocultar' : 'Mostrar' }}
           </button>
         </div>
         <p id="password-error" class="field-error">
           @if (isInvalid('password')) {
-            Use at least 8 characters.
+            Use pelo menos 8 caracteres.
           }
         </p>
       </div>
 
       <div class="field">
-        <label for="confirm-password">Confirm password</label>
+        <label for="confirm-password">Confirmar senha</label>
         <input
           id="confirm-password"
           [type]="passwordVisible() ? 'text' : 'password'"
           formControlName="confirmPassword"
           autocomplete="new-password"
-          placeholder="Repeat your password"
+          placeholder="Repita sua senha"
           [attr.aria-invalid]="isConfirmationInvalid()"
           aria-describedby="confirm-password-error"
         />
         <p id="confirm-password-error" class="field-error">
           @if (isConfirmationInvalid()) {
-            Passwords must match.
+            As senhas precisam ser iguais.
           }
         </p>
       </div>
 
       <p class="form-error" role="alert">{{ errorMessage() }}</p>
       <button class="submit-button" type="submit" [attr.aria-disabled]="submitting()">
-        {{ submitting() ? 'Creating account…' : 'Create account' }}
+        {{ submitting() ? 'Criando conta…' : 'Criar conta' }}
       </button>
     </form>
 
-    <p class="switch-page">Already have an account? <a routerLink="/login">Log in</a></p>
+    <p class="switch-page">Já tem uma conta? <a routerLink="/login">Entrar</a></p>
   </section>
 </main>

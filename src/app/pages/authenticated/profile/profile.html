@@ -1,0 +1,63 @@
+<div class="page">
+  <app-page-header heading="Perfil" backTo="/home" />
+
+  <section class="card" aria-labelledby="account-title">
+    <h2 id="account-title">Conta</h2>
+    <dl class="details">
+      <div>
+        <dt>Nome</dt>
+        <dd>{{ profile()?.displayName || user()?.name }}</dd>
+      </div>
+      <div>
+        <dt>E-mail</dt>
+        <dd>{{ user()?.email }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="goal-title">
+    <h2 id="goal-title">Minha meta</h2>
+    @if (profile(); as profile) {
+      <dl class="details">
+        <div>
+          <dt>O que me move</dt>
+          <dd>{{ runnerType() }}</dd>
+        </div>
+        <div>
+          <dt>Meta semanal</dt>
+          <dd>
+            {{ profile.weeklyTarget }} {{ profile.weeklyTarget === 1 ? 'corrida' : 'corridas' }}
+          </dd>
+        </div>
+      </dl>
+      <a class="button" routerLink="/goal">Editar meta</a>
+    } @else {
+      <p>Você ainda não definiu uma meta semanal.</p>
+      <a class="button" routerLink="/goal">Definir minha meta</a>
+    }
+  </section>
+
+  @if (profile(); as profile) {
+    <section class="card">
+      <label class="toggle">
+        <input
+          #achievements
+          type="checkbox"
+          [checked]="profile.showAchievements"
+          (change)="setAchievements(achievements.checked)"
+        />
+        Mostrar conquistas
+      </label>
+    </section>
+  }
+  @if (profiles.saveFailed()) {
+    <p class="card" role="alert">
+      Este navegador não conseguiu salvar suas mudanças. Elas serão perdidas ao recarregar.
+    </p>
+  }
+
+  <button class="button secondary" type="button" (click)="logout()">Sair</button>
+  <p class="muted note">
+    Protótipo com dados de demonstração. Sua meta fica salva só neste navegador.
+  </p>
+</div>

@@ -1,0 +1,51 @@
+<div class="page">
+  <app-page-header heading="Detalhes da corrida" backTo="/history" />
+  <app-run-data>
+    @if (run(); as run) {
+      <section class="card" aria-label="Detalhes da corrida">
+        <dl class="details">
+          <div>
+            <dt>Data</dt>
+            <dd>{{ run.startedAt | date: 'EEE, dd/MM/yyyy' }}</dd>
+          </div>
+          <div>
+            <dt>Início</dt>
+            <dd>{{ run.startedAt | date: 'HH:mm' }}</dd>
+          </div>
+          <div>
+            <dt>Distância</dt>
+            <dd>{{ run.distanceKm | distance }}</dd>
+          </div>
+          <div>
+            <dt>Duração</dt>
+            <dd>{{ run.durationSeconds | duration }}</dd>
+          </div>
+          <div>
+            <dt>Ritmo médio</dt>
+            <dd>{{ run | pace }}</dd>
+          </div>
+          <div>
+            <dt>Situação</dt>
+            <dd>{{ run.status === 'completed' ? 'Completa' : 'Não concluída' }}</dd>
+          </div>
+          <div>
+            <dt>Origem</dt>
+            <dd>{{ run.source === 'mock' ? 'Demonstração' : 'GPS' }}</dd>
+          </div>
+        </dl>
+      </section>
+      <p class="card muted">
+        {{
+          counts()
+            ? 'Esta corrida conta para a sua meta semanal.'
+            : 'Esta corrida não foi concluída, por isso não conta para a sua meta semanal.'
+        }}
+      </p>
+    } @else {
+      <div class="card">
+        <h2>Corrida não encontrada</h2>
+        <p class="muted">Volte ao histórico e escolha outra corrida.</p>
+      </div>
+    }
+  </app-run-data>
+</div>

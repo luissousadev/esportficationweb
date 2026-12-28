@@ -1,0 +1,92 @@
+<div class="page">
+  <app-page-header heading="Evolução" backTo="/home" />
+  <app-run-data>
+    @let week = progress.week();
+    @let lastWeek = progress.lastWeek();
+    <section class="card" aria-labelledby="week-title">
+      <h2 id="week-title">Esta semana</h2>
+      <p class="muted">
+        {{ week.start | date: 'EEE, dd/MM' }} a {{ week.end | date: 'EEE, dd/MM' }}
+      </p>
+      @if (week.completed) {
+        <div class="totals">
+          <p>
+            <strong>{{ week.completed }}</strong>
+            {{ week.completed === 1 ? 'corrida completa' : 'corridas completas' }}
+          </p>
+          <p>
+            <strong>{{ week.distanceKm | distance }}</strong> no total
+          </p>
+        </div>
+        <p>Tempo de corrida: {{ week.durationSeconds | duration }}</p>
+      } @else {
+        <p>Ainda não há corridas completas neste período.</p>
+      }
+      <ol class="days">
+        @for (day of days(); track day.date.getTime()) {
+          <li [class]="day.state">
+            <span aria-hidden="true">{{ day.date | date: 'EEEEE' }}</span>
+            <span class="mark" aria-hidden="true">{{
+              day.state === 'completed' ? '✓' : day.state === 'incomplete' ? '–' : ''
+            }}</span>
+            <span class="visually-hidden">
+              {{ day.date | date: 'EEEE' }}:
+              {{
+                day.state === 'completed'
+                  ? 'corrida completa'
+                  : day.state === 'incomplete'
+                    ? 'corrida não concluída'
+                    : 'sem corridas'
+              }}
+            </span>
+          </li>
+        }
+      </ol>
+      @if (week.excluded) {
+        <p class="muted">
+          {{
+            week.excluded === 1
+              ? '1 corrida não foi concluída e não entra'
+              : week.excluded + ' corridas não foram concluídas e não entram'
+          }}
+          no total.
+        </p>
+      }
+      <a class="button secondary" routerLink="/history">Ver minhas corridas</a>
+    </section>
+
+    <section class="card" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Semana passada</h2>
+      @if (lastWeek.completed) {
+        <p>
+          {{ lastWeek.completed }}
+          {{ lastWeek.completed === 1 ? 'corrida completa' : 'corridas completas' }},
+          {{ lastWeek.distanceKm | distance }} no total.
+        </p>
+      } @else {
+        <p class="muted">Não há corridas completas na semana passada para comparar.</p>
+      }
+    </section>
+
+    @if (milestone.enabled()) {
+      <section class="card" aria-labelledby="milestone-title">
+        <h2 id="milestone-title">Conquista pessoal</h2>
+        <p>
+          <strong>{{ milestone.isEarned() ? '★' : '☆' }} Primeira semana com a meta batida</strong>
+        </p>
+        <p class="muted">
+          {{
+            milestone.isEarned()
+              ? 'Conquistada. Você atingiu sua própria meta semanal.'
+              : 'Conquistada na primeira vez que você atingir sua própria meta semanal.'
+          }}
+        </p>
+      </section>
+    }
+
+    <p class="card muted">
+      Como contamos: corridas completas, com distância e duração, de segunda a domingo. Esta regra é
+      provisória.
+    </p>
+  </app-run-data>
+</div>

@@ -85,7 +85,7 @@ input[aria-invalid='true'] {
   position: relative;
 }
 .password-field input {
-  padding-right: 68px;
+  padding-right: 84px;
 }
 button {
   font: inherit;

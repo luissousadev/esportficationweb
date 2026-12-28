@@ -1,30 +1,17 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/auth/auth.guards';
+import { demoSessionGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'home' },
-  {
-    path: 'home',
-    canActivate: [authGuard],
-    title: 'Home | Sportfication',
-    loadComponent: () => import('./pages/authenticated/home/home').then((m) => m.HomePage),
-  },
-  {
-    path: 'account',
-    canActivate: [authGuard],
-    title: 'Account | Sportfication',
-    loadComponent: () => import('./pages/authenticated/account/account').then((m) => m.AccountPage),
-  },
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: 'account', redirectTo: 'profile' },
   {
     path: 'login',
-    canActivate: [guestGuard],
-    title: 'Login | Sportfication',
+    title: 'Entrar | Sportfication',
     loadComponent: () => import('./pages/unauthenticated/login/login').then((m) => m.LoginPage),
   },
   {
     path: 'forgot-password',
-    canActivate: [guestGuard],
-    title: 'Forgot password | Sportfication',
+    title: 'Esqueci a senha | Sportfication',
     loadComponent: () =>
       import('./pages/unauthenticated/forgot-password/forgot-password').then(
         (m) => m.ForgotPasswordPage,
@@ -32,10 +19,60 @@ export const routes: Routes = [
   },
   {
     path: 'sign-up',
-    canActivate: [guestGuard],
-    title: 'Create account | Sportfication',
+    title: 'Criar conta | Sportfication',
     loadComponent: () =>
       import('./pages/unauthenticated/sign-up/sign-up').then((m) => m.SignUpPage),
   },
-  { path: '**', redirectTo: 'home' },
+  {
+    path: 'onboarding',
+    title: 'Monte seu plano | Sportfication',
+    canActivate: [demoSessionGuard],
+    data: { onboarding: true },
+    loadComponent: () => import('./pages/authenticated/goal/goal').then((m) => m.GoalPage),
+  },
+  {
+    path: '',
+    canActivate: [demoSessionGuard],
+    loadComponent: () =>
+      import('./layout/authenticated-layout/authenticated-layout').then(
+        (m) => m.AuthenticatedLayout,
+      ),
+    children: [
+      {
+        path: 'home',
+        title: 'Início | Sportfication',
+        loadComponent: () => import('./pages/authenticated/home/home').then((m) => m.HomePage),
+      },
+      {
+        path: 'history',
+        title: 'Histórico | Sportfication',
+        loadComponent: () =>
+          import('./pages/authenticated/history/history').then((m) => m.HistoryPage),
+      },
+      {
+        path: 'history/:id',
+        title: 'Detalhes da corrida | Sportfication',
+        loadComponent: () =>
+          import('./pages/authenticated/run-detail/run-detail').then((m) => m.RunDetailPage),
+      },
+      {
+        path: 'evolution',
+        title: 'Evolução | Sportfication',
+        loadComponent: () =>
+          import('./pages/authenticated/evolution/evolution').then((m) => m.EvolutionPage),
+      },
+      {
+        path: 'profile',
+        title: 'Perfil | Sportfication',
+        loadComponent: () =>
+          import('./pages/authenticated/profile/profile').then((m) => m.ProfilePage),
+      },
+      {
+        path: 'goal',
+        title: 'Minha meta | Sportfication',
+        loadComponent: () => import('./pages/authenticated/goal/goal').then((m) => m.GoalPage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'login' },
 ];

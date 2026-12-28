@@ -1,0 +1,18 @@
+<main id="main-content" class="content"><router-outlet /></main>
+<nav aria-label="Navegação principal">
+  @for (tab of tabs; track tab.path) {
+    <a [routerLink]="tab.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path
+          [attr.d]="tab.icon"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ tab.label }}
+    </a>
+  }
+</nav>

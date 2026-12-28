@@ -1,15 +1,13 @@
 export interface User {
+  id: string;
   name: string;
   email: string;
 }
 
-export interface Credentials {
+export interface NewUser {
+  name: string;
   email: string;
   password: string;
-}
-
-export interface NewUser extends Credentials {
-  name: string;
 }
 
 export type AuthResult = { ok: true } | { ok: false; message: string };

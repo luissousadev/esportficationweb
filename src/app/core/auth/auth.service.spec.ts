@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { DEMO_USER } from './auth.mock-data';
 import { AuthService } from './auth.service';
 
 const newUser = { name: ' Sam ', email: 'Sam@Example.test', password: 'Secret123' };
@@ -11,23 +12,16 @@ describe('AuthService', () => {
     auth = TestBed.inject(AuthService);
   });
 
-  it('should reject wrong credentials', async () => {
-    const result = await auth.login({ email: 'demo@sportfication.test', password: 'wrong' });
-    expect(result.ok).toBe(false);
+  it('should open and close the demo session', () => {
+    auth.enterDemo();
+    expect(auth.user()).toEqual(DEMO_USER);
+    auth.logout();
     expect(auth.isAuthenticated()).toBe(false);
   });
 
-  it('should sign up, log out and log in again', async () => {
+  it('should sign up and reject a duplicate email', async () => {
     expect(await auth.signUp(newUser)).toEqual({ ok: true });
-    expect(auth.user()).toEqual({ name: 'Sam', email: 'sam@example.test' });
-    auth.logout();
-    expect(auth.isAuthenticated()).toBe(false);
-    expect(await auth.login(newUser)).toEqual({ ok: true });
-  });
-
-  it('should reject a duplicate email', async () => {
-    await auth.signUp(newUser);
-    auth.logout();
+    expect(auth.user()).toMatchObject({ name: 'Sam', email: 'sam@example.test' });
     expect((await auth.signUp(newUser)).ok).toBe(false);
   });
 

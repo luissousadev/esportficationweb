@@ -1,11 +1,13 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn } from '@angular/router';
 import { AuthService } from './auth.service';
 
-/** Allows signed-in users only. */
-export const authGuard: CanActivateFn = () =>
-  inject(AuthService).isAuthenticated() || inject(Router).createUrlTree(['/login']);
-
-/** Allows signed-out users only. */
-export const guestGuard: CanActivateFn = () =>
-  !inject(AuthService).isAuthenticated() || inject(Router).createUrlTree(['/home']);
+/**
+ * Login is not required in the prototype: opening an inner page without a session uses the
+ * demo account. Redirect to `/login` here when real authentication exists.
+ */
+export const demoSessionGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  if (!auth.isAuthenticated()) auth.enterDemo();
+  return true;
+};

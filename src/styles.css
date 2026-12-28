@@ -31,3 +31,100 @@ a:focus-visible {
   outline: 3px solid var(--color-navy);
   outline-offset: 5px;
 }
+
+/* Shared building blocks of the authenticated screens. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px 24px;
+}
+.page h1,
+.page h2,
+.page p {
+  overflow-wrap: anywhere;
+}
+.page h1 {
+  color: var(--color-navy);
+  font-size: 26px;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+}
+.card {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: #fff;
+}
+.card h2 {
+  margin: 0 0 8px;
+  color: var(--color-navy);
+  font-size: 17px;
+}
+.card p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.card > p:last-child {
+  margin-bottom: 0;
+}
+.muted,
+.card p.muted {
+  color: var(--color-muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-navy);
+  border-radius: 12px;
+  background: var(--color-navy);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.secondary {
+  background: #fff;
+  color: var(--color-navy);
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--color-navy);
+  outline-offset: 3px;
+}
+.details {
+  margin: 0;
+}
+.details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+.details > div:last-child {
+  border-bottom: 0;
+}
+.details dt {
+  color: var(--color-muted);
+}
+.details dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: right;
+  overflow-wrap: anywhere;
+}

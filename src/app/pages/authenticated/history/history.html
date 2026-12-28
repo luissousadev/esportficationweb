@@ -1,0 +1,63 @@
+<div class="page">
+  <app-page-header heading="Histórico" backTo="/home" />
+  <app-run-data>
+    @if (store.runs().length) {
+      <div class="filters">
+        <label>
+          Período
+          <select #week [value]="store.weekFilter()" (change)="setWeek(week.value)">
+            <option value="this-week">Esta semana</option>
+            <option value="last-week">Semana passada</option>
+            <option value="all">Todas as semanas</option>
+          </select>
+        </label>
+        <label>
+          Situação
+          <select #status [value]="store.statusFilter()" (change)="setStatus(status.value)">
+            <option value="all">Todas</option>
+            <option value="completed">Completas</option>
+            <option value="incomplete">Não concluídas</option>
+          </select>
+        </label>
+      </div>
+    }
+
+    @if (runs().length) {
+      <ul>
+        @for (run of runs(); track run.id) {
+          <li>
+            <a class="card" [routerLink]="['/history', run.id]">
+              <span class="row">
+                <strong>{{ run.startedAt | date: 'EEE, dd/MM' }}</strong>
+                <span class="status" [class.incomplete]="run.status === 'incomplete'">
+                  {{ run.status === 'completed' ? 'Completa' : 'Não concluída' }}
+                </span>
+              </span>
+              <span class="row">
+                <span>Distância</span><span>{{ run.distanceKm | distance }}</span>
+              </span>
+              <span class="row">
+                <span>Duração</span><span>{{ run.durationSeconds | duration }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else if (store.runs().length) {
+      <div class="card" role="status">
+        <h2>Nenhuma corrida encontrada</h2>
+        <p class="muted">Não há corridas com esses filtros.</p>
+        <button class="button secondary" type="button" (click)="clearFilters()">
+          Mostrar todas
+        </button>
+      </div>
+    } @else {
+      <div class="card">
+        <h2>Nenhuma corrida ainda</h2>
+        <p class="muted">
+          Quando você tiver corridas, a data, a distância e a duração aparecem aqui.
+        </p>
+      </div>
+    }
+  </app-run-data>
+</div>

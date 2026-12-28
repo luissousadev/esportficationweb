@@ -1,37 +1,32 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { MOCK_DELAY_MS, MOCK_USERS } from './auth.mock-data';
-import { AuthResult, Credentials, NewUser, User } from './auth.models';
+import { DEMO_USER, MOCK_DELAY_MS } from './auth.mock-data';
+import { AuthResult, NewUser, User } from './auth.models';
 
 const SESSION_KEY = 'sportfication.mock-session';
 
 /**
  * Mock authentication. Replace the method bodies with API calls when the backend exists.
- * Accounts and passwords live in memory only; the session keeps just the name and email.
+ * Passwords are never stored. Accounts live in memory only, and the session keeps just the id, name and email.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly users: NewUser[] = [...MOCK_USERS];
+  private readonly users: User[] = [DEMO_USER];
   private readonly currentUser = signal<User | null>(readSession());
 
   readonly user = this.currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
 
-  async login({ email, password }: Credentials): Promise<AuthResult> {
-    await mockDelay();
-    const account = this.findUser(email);
-    if (!account || account.password !== password) {
-      return { ok: false, message: 'Incorrect email or password.' };
-    }
-    this.startSession(account);
-    return { ok: true };
+  /** The prototype does not check credentials. */
+  enterDemo(): void {
+    this.startSession(DEMO_USER);
   }
 
-  async signUp({ name, email, password }: NewUser): Promise<AuthResult> {
+  async signUp({ name, email }: NewUser): Promise<AuthResult> {
     await mockDelay();
     if (this.findUser(email)) {
-      return { ok: false, message: 'An account with this email already exists.' };
+      return { ok: false, message: 'Já existe uma conta com este e-mail.' };
     }
-    const account = { name: name.trim(), email: normalizeEmail(email), password };
+    const account = { id: crypto.randomUUID(), name: name.trim(), email: normalizeEmail(email) };
     this.users.push(account);
     this.startSession(account);
     return { ok: true };
@@ -47,13 +42,13 @@ export class AuthService {
     this.currentUser.set(null);
   }
 
-  private findUser(email: string): NewUser | undefined {
+  private findUser(email: string): User | undefined {
     return this.users.find((user) => user.email === normalizeEmail(email));
   }
 
-  private startSession({ name, email }: User): void {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ name, email }));
-    this.currentUser.set({ name, email });
+  private startSession({ id, name, email }: User): void {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id, name, email }));
+    this.currentUser.set({ id, name, email });
   }
 }
 
@@ -68,8 +63,10 @@ function mockDelay(): Promise<void> {
 function readSession(): User | null {
   try {
     const value = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null');
-    return typeof value?.name === 'string' && typeof value?.email === 'string'
-      ? { name: value.name, email: value.email }
+    return typeof value?.id === 'string' &&
+      typeof value.name === 'string' &&
+      typeof value.email === 'string'
+      ? { id: value.id, name: value.name, email: value.email }
       : null;
   } catch {
     return null;
