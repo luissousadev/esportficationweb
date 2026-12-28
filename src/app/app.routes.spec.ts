@@ -40,4 +40,17 @@ describe('Application routes', () => {
     await TestBed.inject(AuthService).login(demo);
     await expectPage(url, finalUrl, heading);
   });
+
+  it.each([
+    ['/forgot-password', '/login', false],
+    ['/sign-up', '/login', false],
+    ['/account', '/home', true],
+  ])('Back on %s should open %s', async (url, parentUrl, signedIn) => {
+    if (signedIn) await TestBed.inject(AuthService).login(demo);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    harness.routeNativeElement?.querySelector<HTMLAnchorElement>('.back-link')?.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe(parentUrl);
+  });
 });

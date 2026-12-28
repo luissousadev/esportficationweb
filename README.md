@@ -48,6 +48,8 @@ Each page owns its TypeScript component, complete HTML template (including its h
 
 The root and unknown URLs redirect to `/home`. Signed-out users are sent to `/login`, and signed-in users are sent from the unauthenticated pages to `/home`.
 
+Every page opened from another page has a Back link to its parent: `/forgot-password` and `/sign-up` return to `/login`, and `/account` returns to `/home`. `/login` and `/home` are the root screens and have none. New inner pages must include one.
+
 ## Mock authentication
 
 `src/app/core/auth` simulates a backend. Log in with the fictional account `demo@sportfication.test` / `Demo1234`, or create one at `/sign-up`.
