@@ -1,6 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login-page',
@@ -9,8 +10,12 @@ import { RouterLink } from '@angular/router';
   styleUrl: './login.css',
 })
 export class LoginPage {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
   protected readonly passwordVisible = signal(false);
-  protected readonly statusMessage = signal('');
+  protected readonly submitting = signal(false);
+  protected readonly errorMessage = signal('');
   protected readonly loginForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -23,12 +28,20 @@ export class LoginPage {
     this.passwordVisible.update((visible) => !visible);
   }
 
-  protected submitLogin(): void {
-    this.statusMessage.set('');
+  protected async submitLogin(): Promise<void> {
+    if (this.submitting()) return;
+    this.errorMessage.set('');
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
-    this.statusMessage.set('Sign-in is not available yet. Authentication is being set up.');
+    this.submitting.set(true);
+    const result = await this.auth.login(this.loginForm.getRawValue());
+    this.submitting.set(false);
+    if (result.ok) {
+      await this.router.navigateByUrl('/home');
+    } else {
+      this.errorMessage.set(result.message);
+    }
   }
 }

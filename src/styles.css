@@ -1,8 +1,15 @@
 :root {
+  --color-navy: #000078;
+  --color-navy-hover: #0000a3;
+  --color-red: #d40000;
+  --color-surface: #fff;
+  --color-border: #ced2e4;
+  --color-text: #15173a;
+  --color-muted: #5a5e7a;
   color-scheme: light;
   font-family: system-ui, sans-serif;
-  color: #17382e;
-  background: #dce5dd;
+  color: var(--color-text);
+  background: #dfe2ef;
 }
 * {
   box-sizing: border-box;
@@ -21,6 +28,6 @@ a {
   text-underline-offset: 4px;
 }
 a:focus-visible {
-  outline: 3px solid #19805b;
+  outline: 3px solid var(--color-navy);
   outline-offset: 5px;
 }

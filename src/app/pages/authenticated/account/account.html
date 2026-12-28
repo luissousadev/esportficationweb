@@ -3,14 +3,14 @@
   <nav aria-label="Main navigation">
     <a routerLink="/home" routerLinkActive="active">Home</a>
     <a routerLink="/account" routerLinkActive="active">Account</a>
-    <a routerLink="/login">Login</a>
+    <button type="button" (click)="logout()">Log out</button>
   </nav>
 </header>
 <main id="main-content" class="container">
   <section class="page-panel" aria-labelledby="page-title">
     <p class="eyebrow">SPORTFICATION / ACCOUNT</p>
     <h1 id="page-title">Your account</h1>
-    <p class="description">Your profile and preferences will live here.</p>
+    <p class="description">{{ user()?.name }}<br />{{ user()?.email }}</p>
     <p class="notice">
       Account management will be available after the authentication API is connected.
     </p>

@@ -3,14 +3,16 @@
   <nav aria-label="Main navigation">
     <a routerLink="/home" routerLinkActive="active">Home</a>
     <a routerLink="/account" routerLinkActive="active">Account</a>
-    <a routerLink="/login">Login</a>
+    <button type="button" (click)="logout()">Log out</button>
   </nav>
 </header>
 <main id="main-content" class="container">
   <section class="page-panel" aria-labelledby="page-title">
     <p class="eyebrow">SPORTFICATION / HOME</p>
     <h1 id="page-title">Your next chapter starts here.</h1>
-    <p class="description">Welcome to Sportfication. Your space to connect with sport.</p>
+    <p class="description">
+      Welcome to Sportfication, {{ user()?.name }}. Your space to connect with sport.
+    </p>
     <a class="button" routerLink="/account">View account <span aria-hidden="true">→</span></a>
   </section>
 </main>

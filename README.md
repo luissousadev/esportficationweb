@@ -20,6 +20,8 @@ npm test -- --watch=false
 
 ```text
 src/app/
+  core/
+    auth/
   pages/
     authenticated/
       home/
@@ -44,10 +46,16 @@ Each page owns its TypeScript component, complete HTML template (including its h
 | `/forgot-password` | Unauthenticated |
 | `/sign-up`         | Unauthenticated |
 
-The root and unknown URLs redirect to `/home`.
+The root and unknown URLs redirect to `/home`. Signed-out users are sent to `/login`, and signed-in users are sent from the unauthenticated pages to `/home`.
 
-Authentication groups currently describe folder organization only. All routes are publicly accessible for development. No login, registration, password recovery, session storage, or access control is implemented. Connect a backend identity provider, add authentication and guest route guards, and enforce authorization on the server before production use. The current pages are explicit placeholders for that integration.
+## Mock authentication
 
-## Mobile viewport
+`src/app/core/auth` simulates a backend. Log in with the fictional account `demo@sportfication.test` / `Demo1234`, or create one at `/sign-up`.
 
-The application root provides a centered 9:16 viewport, capped at 430px wide and sized to fit the browser height. Pages scroll inside this viewport. On small screens, the outer frame decoration is removed while the 9:16 ratio is retained. Each page owns its responsive content styles; the root only defines the viewport boundary.
+- Accounts created at `/sign-up` live in memory and disappear when the page reloads. The current session (name and email only) lasts until the tab closes or the user logs out.
+- `/forgot-password` only shows the confirmation. No email is sent.
+- Route guards run in the browser and do not protect data. Replace the `AuthService` method bodies with API calls and enforce authorization on the server before production use.
+
+## Smartphone frame
+
+The application root (`src/app/app.html` and `app.css`) draws every page inside a smartphone mockup with a bezel, side buttons, a status bar, and a home indicator. The time and the signal and battery icons are decorative. Pages scroll inside the screen area. On real phones the mockup is removed and the app fills the screen. Each page owns its responsive content styles.

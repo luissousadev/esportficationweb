@@ -1,14 +1,13 @@
-<main id="main-content" class="login-page">
-  <section class="login-content" aria-labelledby="page-title">
-    <a class="brand" routerLink="/home" aria-label="Sportfication home">
-      <span class="brand-icon" aria-hidden="true">s<span class="brand-dot">.</span></span>
+<main id="main-content" class="auth-page">
+  <section class="auth-content" aria-labelledby="page-title">
+    <a class="brand" routerLink="/login" aria-label="Sportfication login">
+      <img src="logo.png" width="88" height="86" alt="" />
       <span>sportfication</span>
     </a>
 
     <div class="introduction">
-      <p class="eyebrow">GET BACK IN THE GAME</p>
       <h1 id="page-title">Welcome back</h1>
-      <p>Your next move starts here. Log in to your account.</p>
+      <p>Log in to your account.</p>
     </div>
 
     <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
@@ -19,20 +18,17 @@
           type="email"
           formControlName="email"
           autocomplete="username"
-          inputmode="email"
           autocapitalize="none"
           spellcheck="false"
           placeholder="you@example.com"
           [attr.aria-invalid]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
-          [attr.aria-describedby]="
-            loginForm.controls.email.touched && loginForm.controls.email.invalid
-              ? 'email-error'
-              : null
-          "
+          aria-describedby="email-error"
         />
-        @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
-          <p id="email-error" class="field-error">Enter a valid email address.</p>
-        }
+        <p id="email-error" class="field-error">
+          @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+            Enter a valid email address.
+          }
+        </p>
       </div>
 
       <div class="field">
@@ -47,33 +43,31 @@
             [attr.aria-invalid]="
               loginForm.controls.password.touched && loginForm.controls.password.invalid
             "
-            [attr.aria-describedby]="
-              loginForm.controls.password.touched && loginForm.controls.password.invalid
-                ? 'password-error'
-                : null
-            "
+            aria-describedby="password-error"
           />
           <button
             class="password-toggle"
             type="button"
             (click)="togglePasswordVisibility()"
             [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
-            [attr.aria-pressed]="passwordVisible()"
           >
             {{ passwordVisible() ? 'Hide' : 'Show' }}
           </button>
         </div>
-        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
-          <p id="password-error" class="field-error">Enter your password.</p>
-        }
+        <p id="password-error" class="field-error">
+          @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+            Enter your password.
+          }
+        </p>
       </div>
 
       <a class="forgot-password" routerLink="/forgot-password">Forgot password?</a>
-      <button class="submit-button" type="submit">Log in <span aria-hidden="true">↗</span></button>
-      <p class="status-message" role="status">{{ statusMessage() }}</p>
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      <button class="submit-button" type="submit" [attr.aria-disabled]="submitting()">
+        {{ submitting() ? 'Logging in…' : 'Log in' }}
+      </button>
     </form>
 
-    <p class="sign-up">New to Sportfication? <a routerLink="/sign-up">Create account</a></p>
-    <p class="footer-note">MORE SPORT. MORE YOU.</p>
+    <p class="switch-page">New to Sportfication? <a routerLink="/sign-up">Create account</a></p>
   </section>
 </main>
