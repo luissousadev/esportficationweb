@@ -16,6 +16,7 @@ export interface WeekSummary {
   /** Null when there is no valid run, so that absence is not shown as zero. */
   distanceKm: number | null;
   durationSeconds: number | null;
+  longestKm: number | null;
 }
 
 export interface GoalProgress {
@@ -58,6 +59,7 @@ export function summarizeWeek(runs: readonly Run[], weekStart: Date): WeekSummar
     excluded: inWeek.length - valid.length,
     distanceKm: total((run) => run.distanceKm),
     durationSeconds: total((run) => run.durationSeconds),
+    longestKm: valid.length ? Math.max(...valid.map((run) => run.distanceKm ?? 0)) : null,
   };
 }
 

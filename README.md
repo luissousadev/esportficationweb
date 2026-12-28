@@ -26,7 +26,7 @@ src/app/
   shared/        page header, run states, and format pipes
   pages/
     authenticated/
-      home/ history/ run-detail/ evolution/ profile/ goal/
+      home/ history/ run-detail/ evolution/ profile/ goal/ onboarding/
     unauthenticated/
       login/ forgot-password/ sign-up/
   app.config.ts
@@ -37,24 +37,35 @@ Each page owns its component, template, and specific styles. Authenticated pages
 
 ## Routes
 
-| URL                | Page group      | Back opens  |
-| ------------------ | --------------- | ----------- |
-| `/home`            | Authenticated   | None (root) |
-| `/history`         | Authenticated   | `/home`     |
-| `/history/:id`     | Authenticated   | `/history`  |
-| `/evolution`       | Authenticated   | `/home`     |
-| `/profile`         | Authenticated   | `/home`     |
-| `/goal`            | Authenticated   | `/profile`  |
-| `/onboarding`      | Authenticated   | `/home`     |
-| `/login`           | Unauthenticated | None (root) |
-| `/forgot-password` | Unauthenticated | `/login`    |
-| `/sign-up`         | Unauthenticated | `/login`    |
+| URL                 | Page group      | Back opens                                 |
+| ------------------- | --------------- | ------------------------------------------ |
+| `/home`             | Authenticated   | None (root)                                |
+| `/history`          | Authenticated   | `/home`                                    |
+| `/history/:id`      | Authenticated   | `/history`                                 |
+| `/evolution`        | Authenticated   | `/home`                                    |
+| `/profile`          | Authenticated   | `/home`                                    |
+| `/goal`             | Authenticated   | `/profile`                                 |
+| `/onboarding/:step` | Authenticated   | Previous step, then `/login` or `/profile` |
+| `/login`            | Unauthenticated | None (root)                                |
+| `/forgot-password`  | Unauthenticated | `/login`                                   |
+| `/sign-up`          | Unauthenticated | `/login`                                   |
 
 The root and unknown URLs redirect to `/login`. New inner pages must include a Back link. `/account` redirects to `/profile`.
 
 ## Prototype scope
 
-Covers the "Sprint 0 / Mockup" cut of the agile backlog v1.0: US01, US02, US03, US06, and US07, plus US08 and parts of US10. Everything is fictional. GPS (US04, US05, US09, US12), the pilot (US11), and EP06 are not implemented.
+Covers the "Sprint 0 / Mockup" cut of the agile backlog v1.0: US01, US02, US03, US06, US07, and US15 (backlog v1.1), plus US08 and parts of US10. Everything is fictional. GPS (US04, US05, US09, US12), the pilot (US11), and EP06 are not implemented.
+
+### Onboarding
+
+On the first access, the login button and `/sign-up` open three questions, one per screen: comfortable distance today, runs per week, and first objective. They end in a summary and are saved as the runner profile in this browser. The next logins go straight to `/home`.
+
+- The answers never change the weekly goal. The demo account keeps the backlog goal of 3, and new accounts set theirs on `/goal`.
+- The objective chooses which weekly number appears on Home: longest run, average pace, completed runs, or total distance.
+- The answers can be edited from the profile. Leaving before the end shows the questions again on the next login.
+- Inner pages still open without a profile, and Home invites the user to answer.
+
+### Demo scenarios
 
 The clock is fixed at Saturday, December 26, 2026 (`core/platform/clock.ts`). The demo account has a weekly goal of 3, two completed runs (5 km and 8 km), and one not completed. New accounts start without runs or a goal.
 
@@ -71,7 +82,7 @@ Provisional rules, pending confirmation by the Product Owner:
 
 - A valid run is completed and has distance and duration. Each run counts once.
 - The week goes from Monday to Sunday, in local time.
-- The only milestone is the first week in which the weekly goal is reached. It is celebrated once per account and can be turned off in the profile.
+- The only milestone is the first week in which the weekly goal is reached. It is celebrated once per account, and can be turned off in the profile.
 
 Known limits: the goal, preferences, and milestone are saved only in the browser, and `RunRepository` still points to the mock adapter. Point it to an API adapter when the backend exists.
 

@@ -15,27 +15,48 @@
     </dl>
   </section>
 
-  <section class="card" aria-labelledby="goal-title">
-    <h2 id="goal-title">Minha meta</h2>
-    @if (profile(); as profile) {
+  @if (profile(); as profile) {
+    <section class="card" aria-labelledby="runner-title">
+      <h2 id="runner-title">Meu ponto de partida</h2>
       <dl class="details">
         <div>
-          <dt>O que me move</dt>
-          <dd>{{ runnerType() }}</dd>
+          <dt>Distância confortável</dt>
+          <dd>{{ comfortDistance() }}</dd>
         </div>
         <div>
-          <dt>Meta semanal</dt>
-          <dd>
-            {{ profile.weeklyTarget }} {{ profile.weeklyTarget === 1 ? 'corrida' : 'corridas' }}
-          </dd>
+          <dt>Corridas por semana</dt>
+          <dd>{{ frequency() }}</dd>
+        </div>
+        <div>
+          <dt>Primeiro objetivo</dt>
+          <dd>{{ objective() }}</dd>
         </div>
       </dl>
-      <a class="button" routerLink="/goal">Editar meta</a>
-    } @else {
-      <p>Você ainda não definiu uma meta semanal.</p>
-      <a class="button" routerLink="/goal">Definir minha meta</a>
-    }
-  </section>
+      <a class="button secondary" routerLink="/onboarding/1">Editar respostas</a>
+    </section>
+
+    <section class="card" aria-labelledby="goal-title">
+      <h2 id="goal-title">Minha meta</h2>
+      @if (profile.weeklyTarget; as target) {
+        <dl class="details">
+          <div>
+            <dt>Meta semanal</dt>
+            <dd>{{ target }} {{ target === 1 ? 'corrida' : 'corridas' }}</dd>
+          </div>
+        </dl>
+        <a class="button" routerLink="/goal">Editar meta</a>
+      } @else {
+        <p>Você ainda não definiu uma meta semanal.</p>
+        <a class="button" routerLink="/goal">Definir minha meta</a>
+      }
+    </section>
+  } @else {
+    <section class="card">
+      <h2>Conte como você corre</h2>
+      <p>Responda a 3 perguntas para o app conhecer você.</p>
+      <a class="button" routerLink="/onboarding/1">Responder agora</a>
+    </section>
+  }
 
   @if (profile(); as profile) {
     <section class="card">

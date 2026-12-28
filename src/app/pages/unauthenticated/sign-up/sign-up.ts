@@ -77,7 +77,7 @@ export class SignUpPage {
     const result = await this.auth.signUp({ name, email, password });
     this.submitting.set(false);
     if (result.ok) {
-      await this.router.navigateByUrl('/onboarding');
+      await this.router.navigateByUrl('/onboarding/1');
     } else {
       this.errorMessage.set(result.message);
     }

@@ -18,6 +18,41 @@
       </section>
     }
 
+    @if (!profile()) {
+      <section class="card">
+        <h2>Conte como você corre</h2>
+        <p>Responda a 3 perguntas para o app conhecer você.</p>
+        <a class="button" routerLink="/onboarding/1">Responder agora</a>
+      </section>
+    } @else {
+      <section class="card" aria-labelledby="objective-title">
+        <h2 id="objective-title">Meu primeiro objetivo</h2>
+        <p class="objective">{{ objective() }}</p>
+        <p class="muted">
+          @if (progress.week(); as week) {
+            @if (!week.completed) {
+              Ainda não há corridas completas nesta semana.
+            } @else {
+              @switch (profile()?.objective) {
+                @case ('distance') {
+                  Sua corrida mais longa nesta semana: {{ week.longestKm | distance }}.
+                }
+                @case ('pace') {
+                  Seu ritmo médio nesta semana: {{ week | pace }}.
+                }
+                @case ('consistency') {
+                  Corridas completas nesta semana: {{ week.completed }}.
+                }
+                @case ('race') {
+                  Distância somada nesta semana: {{ week.distanceKm | distance }}.
+                }
+              }
+            }
+          }
+        </p>
+      </section>
+    }
+
     @if (progress.goal(); as goal) {
       <section class="card" aria-labelledby="goal-title">
         <h2 id="goal-title">Meta da semana</h2>
@@ -57,12 +92,10 @@
           </div>
         }
       </section>
-    } @else {
+    } @else if (profile()) {
       <section class="card">
         <h2>Defina sua meta semanal</h2>
-        <p>
-          Escolha quantas corridas por semana cabem no seu plano para acompanhar seu progresso aqui.
-        </p>
+        <p>Escolha quantas corridas por semana cabem no seu plano para acompanhar seu progresso.</p>
         <a class="button" routerLink="/goal">Definir minha meta</a>
       </section>
     }

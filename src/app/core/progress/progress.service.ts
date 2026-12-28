@@ -18,7 +18,7 @@ export class ProgressService {
 
   /** Null until the user sets a goal. */
   readonly goal = computed(() => {
-    const profile = this.profile();
-    return profile ? goalProgress(this.week().completed, profile.weeklyTarget) : null;
+    const target = this.profile()?.weeklyTarget;
+    return target ? goalProgress(this.week().completed, target) : null;
   });
 }

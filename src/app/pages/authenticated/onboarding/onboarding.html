@@ -1,0 +1,58 @@
+<main id="main-content" class="page">
+  <a class="back-link" [routerLink]="backTo()">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path
+        d="m15 5-7 7 7 7"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    Voltar
+  </a>
+
+  <div class="progress" aria-hidden="true">
+    @for (item of questions; track item.key) {
+      <span [class.done]="$index <= index()"></span>
+    }
+  </div>
+
+  @if (question(); as question) {
+    <p class="muted step">Pergunta {{ index() + 1 }} de {{ total }}</p>
+    <h1 #heading tabindex="-1">{{ question.text }}</h1>
+    <div class="options">
+      @for (option of question.options; track option.value) {
+        <button
+          type="button"
+          [attr.aria-pressed]="answers()[question.key] === option.value"
+          (click)="choose(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="muted step">Tudo pronto</p>
+    <h1 #heading tabindex="-1">Este é o seu ponto de partida</h1>
+    <section class="card" aria-label="Resumo das respostas">
+      <dl class="details">
+        <div>
+          <dt>Distância confortável</dt>
+          <dd>{{ comfortDistance() }}</dd>
+        </div>
+        <div>
+          <dt>Corridas por semana</dt>
+          <dd>{{ frequency() }}</dd>
+        </div>
+        <div>
+          <dt>Primeiro objetivo</dt>
+          <dd>{{ objective() }}</dd>
+        </div>
+      </dl>
+    </section>
+    <p class="card">Você pode mudar suas respostas no perfil quando quiser.</p>
+    <button class="button" type="button" (click)="finish()">Começar</button>
+  }
+</main>

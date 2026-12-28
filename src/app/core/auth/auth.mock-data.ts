@@ -9,4 +9,7 @@ export const DEMO_USER: User = {
   email: 'demo@sportfication.test',
 };
 
+/** Goal of the fictional backlog scenario: 2 of 3 runs. */
+export const DEMO_WEEKLY_TARGET = 3;
+
 export const MOCK_DELAY_MS = 500;

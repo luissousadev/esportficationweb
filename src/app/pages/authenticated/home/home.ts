@@ -4,22 +4,26 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { MilestoneService } from '../../../core/milestones/milestone.service';
 import { ProfileService } from '../../../core/profile/profile.service';
+import { answerLabel } from '../../../core/profile/runner-questions';
 import { ProgressService } from '../../../core/progress/progress.service';
+import { DistancePipe, PacePipe } from '../../../shared/format.pipes';
 import { RunData } from '../../../shared/run-data/run-data';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DatePipe, RouterLink, RunData],
+  imports: [DatePipe, DistancePipe, PacePipe, RouterLink, RunData],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class HomePage implements OnDestroy {
   private readonly auth = inject(AuthService);
-  private readonly profile = inject(ProfileService).profile;
+  protected readonly profile = inject(ProfileService).profile;
   protected readonly milestone = inject(MilestoneService);
   protected readonly progress = inject(ProgressService);
   protected readonly dateFormat = "EEEE, d 'de' MMMM";
   protected readonly name = computed(() => this.profile()?.displayName || this.auth.user()?.name);
+
+  protected readonly objective = computed(() => answerLabel('objective', this.profile() ?? {}));
 
   /** The celebration is shown once: leaving the screen also ends it. */
   ngOnDestroy(): void {

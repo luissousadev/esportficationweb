@@ -14,9 +14,7 @@ form {
 .field {
   gap: 8px;
 }
-.field label,
-legend {
-  padding: 0;
+.field label {
   font-size: 14px;
   font-weight: 650;
 }
@@ -34,47 +32,6 @@ select {
 }
 select[aria-invalid='true'] {
   border-color: var(--color-red);
-}
-fieldset {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-legend {
-  margin-bottom: 8px;
-}
-.option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  cursor: pointer;
-}
-.option:has(input:checked) {
-  border-color: var(--color-navy);
-  background: #f1f2fa;
-}
-.option input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--color-navy);
-}
-.option strong,
-.option small {
-  display: block;
-  font-size: 14px;
-}
-.option small {
-  color: var(--color-muted);
-  font-size: 13px;
 }
 .error {
   margin: 0;

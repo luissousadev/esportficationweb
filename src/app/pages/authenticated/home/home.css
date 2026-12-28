@@ -50,3 +50,9 @@
 .celebration .button:focus-visible {
   outline-color: #fff;
 }
+.card .objective {
+  margin-bottom: 4px;
+  color: var(--color-navy);
+  font-size: 20px;
+  font-weight: 700;
+}

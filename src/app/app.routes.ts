@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { demoSessionGuard } from './core/auth/auth.guards';
+import { onboardingStepGuard, profileGuard } from './core/profile/profile.guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
@@ -23,12 +24,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/unauthenticated/sign-up/sign-up').then((m) => m.SignUpPage),
   },
+  { path: 'onboarding', pathMatch: 'full', redirectTo: 'onboarding/1' },
   {
-    path: 'onboarding',
-    title: 'Monte seu plano | Sportfication',
-    canActivate: [demoSessionGuard],
-    data: { onboarding: true },
-    loadComponent: () => import('./pages/authenticated/goal/goal').then((m) => m.GoalPage),
+    path: 'onboarding/:step',
+    title: 'Seu ponto de partida | Sportfication',
+    canActivate: [demoSessionGuard, onboardingStepGuard],
+    loadComponent: () =>
+      import('./pages/authenticated/onboarding/onboarding').then((m) => m.OnboardingPage),
   },
   {
     path: '',
@@ -70,6 +72,7 @@ export const routes: Routes = [
       {
         path: 'goal',
         title: 'Minha meta | Sportfication',
+        canActivate: [profileGuard],
         loadComponent: () => import('./pages/authenticated/goal/goal').then((m) => m.GoalPage),
       },
     ],

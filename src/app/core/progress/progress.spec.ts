@@ -23,6 +23,7 @@ describe('Weekly progress', () => {
       completed: 2,
       excluded: 1,
       distanceKm: 13,
+      longestKm: 8,
       durationSeconds: 4386,
     });
   });

@@ -23,8 +23,11 @@ describe('Application routes', () => {
     ['/evolution', '/evolution', 'Evolução'],
     ['/profile', '/profile', 'Perfil'],
     ['/account', '/profile', 'Perfil'],
-    ['/goal', '/goal', 'Minha meta'],
-    ['/onboarding', '/onboarding', 'Monte seu plano'],
+    ['/goal', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
+    ['/onboarding', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
+    ['/onboarding/3', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
+    ['/onboarding/summary', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
+    ['/onboarding/9', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
   ])('without login, %s should open %s', async (url, finalUrl, heading) => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
@@ -32,12 +35,12 @@ describe('Application routes', () => {
     expect(harness.fixture.nativeElement.querySelector('h1')?.textContent).toBe(heading);
   });
 
-  it('should enter with one click and empty fields', async () => {
+  it('should start the questions after the first login, with one click and empty fields', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/login');
     const root = harness.fixture.nativeElement as HTMLElement;
     root.querySelector<HTMLButtonElement>('button[type=submit]')?.click();
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/home'));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/onboarding/1'));
     expect(TestBed.inject(AuthService).user()).toEqual(DEMO_USER);
   });
 
@@ -48,8 +51,7 @@ describe('Application routes', () => {
     ['/history/demo-1', '/history'],
     ['/evolution', '/home'],
     ['/profile', '/home'],
-    ['/goal', '/profile'],
-    ['/onboarding', '/home'],
+    ['/onboarding', '/login'],
   ])('Back on %s should open %s', async (url, parentUrl) => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
