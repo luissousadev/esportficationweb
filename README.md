@@ -61,3 +61,7 @@ Every page opened from another page has a Back link to its parent: `/forgot-pass
 ## Smartphone frame
 
 The application root (`src/app/app.html` and `app.css`) draws every page inside a smartphone mockup with a bezel, side buttons, a status bar, and a home indicator. The time and the signal and battery icons are decorative. Pages scroll inside the screen area. On real phones the mockup is removed and the app fills the screen. Each page owns its responsive content styles.
+
+## Deployment
+
+`vercel.json` configures the Vercel build and sends every route to `index.html`, so opening `/login` directly works. Once the repository is connected to a Vercel project, each push to `main` publishes to production.
