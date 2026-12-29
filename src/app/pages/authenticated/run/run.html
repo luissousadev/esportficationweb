@@ -93,6 +93,7 @@
       <section class="card" role="alert">
         <h2>Finalizar a corrida?</h2>
         <p>
+          A corrida está pausada.
           @if (session.distanceM > 0) {
             Vamos salvar {{ tracker.distanceKm() | distance }} no seu histórico.
           } @else {
@@ -114,7 +115,7 @@
         } @else {
           <button class="button secondary" type="button" (click)="resume()">Retomar</button>
         }
-        <button class="button" type="button" (click)="confirming.set('finish')">Finalizar</button>
+        <button class="button" type="button" (click)="askToFinish()">Finalizar</button>
       </div>
     }
 

@@ -87,6 +87,7 @@ On the first access, the login button and `/sign-up` open three questions, one p
 
 `/run` explains why the location is needed, asks for permission after a tap, shows where the user is, and records time, distance, pace, and route.
 
+- Tapping "Finalizar" pauses the run at once (clock, distance, and route), before the confirmation, because the user has already stopped. Canceling keeps it paused until "Retomar".
 - Pauses do not count. The capture stops on pause, at the end, and when the permission is revoked.
 - Weak readings (worse than 35 m), noise, and impossible jumps do not become distance. After 30 seconds without a good reading, the stretch is left out of the distance and the pace, and the run says so. These limits (`core/tracking/run-session.ts`) are provisional until US12.
 - A run without measured distance is saved as not completed, with no distance.

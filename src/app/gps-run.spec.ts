@@ -156,6 +156,35 @@ describe('GPS run', () => {
     expect(JSON.stringify({ ...localStorage })).not.toContain('-46.6');
   });
 
+  it('should pause at once on Finalizar and stay paused after canceling', async () => {
+    await start();
+    await startRunning();
+    await move(10);
+    await click('Finalizar');
+    expect(text()).toContain('Finalizar a corrida?');
+    expect(text()).toContain('Pausada');
+    expect(gps.watching).toBe(0);
+
+    // Neither time nor movement counts while the user decides.
+    await move(10);
+    vi.setSystemTime(Date.now() + 60_000);
+    await click('Cancelar');
+    expect(text()).toContain('Pausada');
+    expect(text()).toContain('0:40');
+    expect(text()).toContain('0,11 km');
+    expect(gps.watching).toBe(0);
+
+    await click('Retomar');
+    expect(gps.watching).toBe(1);
+    await move(11);
+    await click('Finalizar');
+    vi.setSystemTime(Date.now() + 60_000);
+    await click('Salvar corrida');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/^\/history\/.+/));
+    await open(TestBed.inject(Router).url);
+    expect(text()).toContain('1 min 24 s');
+  });
+
   it('should pause without losing the run when the permission is revoked', async () => {
     await start();
     await startRunning();

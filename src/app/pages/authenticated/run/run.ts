@@ -38,6 +38,15 @@ export class RunPage implements OnDestroy {
     this.tracker.resume();
   }
 
+  /**
+   * Product rule: whoever taps "Finalizar" has stopped, so the run pauses at once, before the
+   * confirmation. Canceling keeps it paused until the user taps "Retomar".
+   */
+  protected askToFinish(): void {
+    this.tracker.pause();
+    this.confirming.set('finish');
+  }
+
   protected async finish(): Promise<void> {
     this.confirming.set(null);
     const id = await this.tracker.finish();
