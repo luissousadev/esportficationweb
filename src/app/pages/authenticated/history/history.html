@@ -5,7 +5,7 @@
       <div class="filters">
         <label>
           Período
-          <select #week [value]="store.weekFilter()" (change)="setWeek(week.value)">
+          <select class="input" #week [value]="store.weekFilter()" (change)="setWeek(week.value)">
             <option value="this-week">Esta semana</option>
             <option value="last-week">Semana passada</option>
             <option value="all">Todas as semanas</option>
@@ -13,7 +13,12 @@
         </label>
         <label>
           Situação
-          <select #status [value]="store.statusFilter()" (change)="setStatus(status.value)">
+          <select
+            class="input"
+            #status
+            [value]="store.statusFilter()"
+            (change)="setStatus(status.value)"
+          >
             <option value="all">Todas</option>
             <option value="completed">Completas</option>
             <option value="incomplete">Não concluídas</option>

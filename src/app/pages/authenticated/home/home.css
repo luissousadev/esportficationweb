@@ -3,23 +3,26 @@
   align-items: center;
   gap: 14px;
 }
+.welcome > div {
+  min-width: 0;
+}
 .welcome p {
   margin: 0 0 2px;
   font-size: 13px;
 }
 .welcome h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 21px;
 }
 .score {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  color: var(--color-navy);
 }
 .score strong {
-  font-size: 44px;
-  letter-spacing: -1px;
+  font-size: 48px;
+  font-weight: 750;
+  letter-spacing: -1.5px;
   line-height: 1.1;
 }
 .score span {
@@ -28,31 +31,20 @@
 }
 .bar {
   height: 12px;
-  margin: 10px 0 12px;
+  margin: 12px 0 14px;
   overflow: hidden;
   border-radius: 6px;
-  background: #e4e6f3;
+  background: #ffffff38;
 }
 .bar span {
   display: block;
   height: 100%;
   border-radius: 6px;
-  background: var(--color-red);
-}
-.celebration {
-  border-color: var(--color-navy);
-  background: var(--color-navy);
-  color: #fff;
-}
-.celebration h2 {
-  color: #fff;
-}
-.celebration .button:focus-visible {
-  outline-color: #fff;
+  background: #9bd5ff;
 }
 .card .objective {
   margin-bottom: 4px;
-  color: var(--color-navy);
+  color: var(--color-link);
   font-size: 20px;
   font-weight: 700;
 }

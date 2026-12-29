@@ -10,17 +10,11 @@ label {
   font-size: 13px;
   font-weight: 650;
 }
-select {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--color-text);
-  font: inherit;
+.input {
+  padding-left: 14px;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 500;
+  text-overflow: ellipsis;
 }
 ul {
   display: flex;
@@ -39,23 +33,28 @@ a.card {
   text-decoration: none;
 }
 a.card:hover {
-  border-color: var(--color-navy);
+  border-color: var(--color-link);
 }
 .row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 4px 12px;
 }
 .row strong {
-  color: var(--color-navy);
+  color: var(--color-heading);
   font-size: 16px;
 }
 .status {
-  color: var(--color-navy);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--color-raised);
+  color: var(--color-link);
   font-size: 12px;
   font-weight: 700;
 }
 .status.incomplete {
+  background: var(--color-red-soft);
   color: var(--color-red);
 }

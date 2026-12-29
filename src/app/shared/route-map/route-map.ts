@@ -68,9 +68,14 @@ const MAX_ZOOM = 17;
     svg {
       width: 100%;
       border: 1px solid var(--color-border);
-      border-radius: 14px;
-      background: #f1f2fa;
+      border-radius: 22px;
+      background: var(--color-raised);
     }
+    /* The street map only exists in light colors. */
+    :host-context([data-theme='dark']) image {
+      filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85);
+    }
+    /* The route keeps its colors: the white outline makes it readable on both themes. */
     polyline {
       fill: none;
       stroke-linecap: round;
@@ -81,7 +86,7 @@ const MAX_ZOOM = 17;
       stroke-width: 8;
     }
     .line {
-      stroke: var(--color-navy);
+      stroke: #1c66b3;
       stroke-width: 4;
     }
     circle {
@@ -89,10 +94,10 @@ const MAX_ZOOM = 17;
       stroke-width: 3;
     }
     .start {
-      fill: var(--color-navy);
+      fill: #1c66b3;
     }
     .end {
-      fill: var(--color-red);
+      fill: #d3303c;
     }
     p {
       margin: 0;

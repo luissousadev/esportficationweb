@@ -1,15 +1,29 @@
 .toggle {
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
   min-height: 32px;
   font-size: 15px;
   font-weight: 650;
+  cursor: pointer;
 }
+/* Checkbox drawn as a switch. */
 .toggle input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--color-navy);
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 1px solid var(--color-muted);
+  border-radius: 16px;
+  background: radial-gradient(circle at 15px 50%, var(--color-muted) 10px, transparent 11px);
+  appearance: none;
+  cursor: pointer;
+}
+.toggle input:checked {
+  border-color: var(--color-primary);
+  background: radial-gradient(circle at 35px 50%, #fff 10px, transparent 11px) var(--color-primary);
 }
 .details + .button {
   margin-top: 8px;

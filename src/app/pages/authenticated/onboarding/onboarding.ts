@@ -3,11 +3,12 @@ import { Router, RouterLink } from '@angular/router';
 import { ONBOARDING_SUMMARY } from '../../../core/profile/profile.guards';
 import { ProfileService } from '../../../core/profile/profile.service';
 import { QUESTIONS, answerLabel } from '../../../core/profile/runner-questions';
+import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle';
 
 /** First-access questions, one per screen, followed by a summary. */
 @Component({
   selector: 'app-onboarding-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ThemeToggle],
   templateUrl: './onboarding.html',
   styleUrl: './onboarding.css',
 })

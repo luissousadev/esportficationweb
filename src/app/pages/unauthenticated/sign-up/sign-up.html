@@ -1,20 +1,23 @@
 <main id="main-content" class="auth-page">
-  <a class="back-link" routerLink="/login">
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-      <path
-        d="m15 5-7 7 7 7"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-    Voltar
-  </a>
+  <div class="top-bar">
+    <a class="back-link" routerLink="/login">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path
+          d="m15 5-7 7 7 7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      Voltar
+    </a>
+    <app-theme-toggle />
+  </div>
   <section class="auth-content" aria-labelledby="page-title">
     <a class="brand" routerLink="/login" aria-label="Sportfication, tela de entrada">
-      <img src="logo.png" width="88" height="86" alt="" />
+      <span class="logo large"><img src="logo.png" alt="" /></span>
       <span>sportfication</span>
     </a>
 
@@ -35,7 +38,7 @@
           [attr.aria-invalid]="isInvalid('name')"
           aria-describedby="name-error"
         />
-        <p id="name-error" class="field-error">
+        <p id="name-error" class="error">
           @if (isInvalid('name')) {
             Digite seu nome.
           }
@@ -55,7 +58,7 @@
           [attr.aria-invalid]="isInvalid('email')"
           aria-describedby="email-error"
         />
-        <p id="email-error" class="field-error">
+        <p id="email-error" class="error">
           @if (isInvalid('email')) {
             Digite um e-mail válido.
           }
@@ -83,7 +86,7 @@
             {{ passwordVisible() ? 'Ocultar' : 'Mostrar' }}
           </button>
         </div>
-        <p id="password-error" class="field-error">
+        <p id="password-error" class="error">
           @if (isInvalid('password')) {
             Use pelo menos 8 caracteres.
           }
@@ -101,7 +104,7 @@
           [attr.aria-invalid]="isConfirmationInvalid()"
           aria-describedby="confirm-password-error"
         />
-        <p id="confirm-password-error" class="field-error">
+        <p id="confirm-password-error" class="error">
           @if (isConfirmationInvalid()) {
             As senhas precisam ser iguais.
           }
@@ -109,7 +112,7 @@
       </div>
 
       <p class="form-error" role="alert">{{ errorMessage() }}</p>
-      <button class="submit-button" type="submit" [attr.aria-disabled]="submitting()">
+      <button class="button" type="submit" [attr.aria-disabled]="submitting()">
         {{ submitting() ? 'Criando conta…' : 'Criar conta' }}
       </button>
     </form>

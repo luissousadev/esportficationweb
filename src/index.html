@@ -5,6 +5,18 @@
     <title>Sportfication</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // Applies the saved theme before the first paint. Same rule as ThemeService.
+      (() => {
+        let saved = null;
+        try {
+          saved = JSON.parse(localStorage.getItem('sportfication.theme.v1'));
+        } catch {}
+        const device = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme =
+          saved === 'dark' || saved === 'light' ? saved : device;
+      })();
+    </script>
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=2" />
   </head>
   <body>

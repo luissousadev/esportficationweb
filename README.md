@@ -23,7 +23,7 @@ src/app/
   core/          business rules, services, and data contracts
     auth/ game-profile/ milestones/ platform/ profile/ progress/ runs/ tracking/
   layout/        tab bar of the authenticated screens
-  shared/        page header, run states, route map, and format pipes
+  shared/        page header, run states, route map, theme button, and format pipes
   pages/
     authenticated/
       home/ run/ history/ run-detail/ evolution/ profile/ goal/ game-profile/ onboarding/
@@ -53,6 +53,14 @@ Each page owns its component, template, and specific styles. Authenticated pages
 | `/sign-up`          | Unauthenticated | `/login`                                   |
 
 The root and unknown URLs redirect to `/login`. New inner pages must include a Back link. `/account` redirects to `/profile`.
+
+## Themes
+
+The app has a light and a dark mode. It follows the device until the user taps the theme button at the top of any screen, and the choice is kept in this browser (`core/platform/theme.service.ts`).
+
+- All colors are variables in `src/styles.css`, with one set per theme. Components must not use fixed colors, except on the blue highlight cards and the route map.
+- Shared shapes (cards, buttons, fields) are also in `src/styles.css`. Red is only for errors and small details.
+- The logo is dark blue, so it always sits on a white circle.
 
 ## Prototype scope
 
@@ -120,7 +128,7 @@ Login is not required. The login button opens the fictional demo account with on
 
 ## Smartphone frame
 
-The application root (`src/app/app.html` and `app.css`) draws every page inside a smartphone mockup with a bezel, side buttons, a status bar, and a home indicator. The time and the signal and battery icons are decorative. Pages scroll inside the screen area. On real phones the mockup is removed and the app fills the screen. Each page owns its responsive content styles.
+The application root (`src/app/app.html` and `app.css`) draws every page inside a smartphone mockup with only a bezel and side buttons. Pages scroll inside the screen area. On real phones the mockup is removed and the app fills the screen. Each page owns its responsive content styles.
 
 ## Deployment
 

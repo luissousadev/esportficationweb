@@ -9,10 +9,11 @@ import { ProgressService } from '../../../core/progress/progress.service';
 import { RunTracker } from '../../../core/tracking/run-tracker';
 import { DistancePipe, PacePipe } from '../../../shared/format.pipes';
 import { RunData } from '../../../shared/run-data/run-data';
+import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DatePipe, DistancePipe, PacePipe, RouterLink, RunData],
+  imports: [DatePipe, DistancePipe, PacePipe, RouterLink, RunData, ThemeToggle],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

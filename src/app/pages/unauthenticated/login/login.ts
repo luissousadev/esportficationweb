@@ -2,14 +2,16 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ProfileService } from '../../../core/profile/profile.service';
+import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle';
 
 /** The fields are only visual: the button always opens the demo account.
  * The first access goes through the onboarding questions. */
+
 @Component({
   selector: 'app-login-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ThemeToggle],
   templateUrl: './login.html',
-  styleUrl: './login.css',
+  styleUrl: '../auth.css',
 })
 export class LoginPage {
   private readonly auth = inject(AuthService);

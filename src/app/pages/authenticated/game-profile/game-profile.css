@@ -12,7 +12,6 @@
   line-height: 1.5;
 }
 form,
-.field,
 fieldset {
   display: flex;
   flex-direction: column;
@@ -21,43 +20,21 @@ fieldset {
 form {
   gap: 20px;
 }
-.field,
 fieldset {
-  gap: 8px;
+  gap: 10px;
 }
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.field label,
 legend {
   padding: 0;
   font-size: 14px;
   font-weight: 650;
 }
-.field input,
-.field select,
-textarea {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 16px;
-}
 textarea {
   resize: vertical;
-}
-textarea:focus-visible {
-  outline: 3px solid var(--color-navy);
-  outline-offset: 3px;
-}
-.field [aria-invalid='true'] {
-  border-color: var(--color-red);
 }
 fieldset {
   margin: 0;
@@ -71,29 +48,21 @@ legend {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 48px;
-  padding: 10px 14px;
+  min-height: 54px;
+  padding: 12px 18px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-field);
   font-size: 15px;
   cursor: pointer;
 }
 .option:has(input:checked) {
-  border-color: var(--color-navy);
-  background: #f1f2fa;
+  border-color: var(--color-link);
+  background: var(--color-raised);
 }
 .option input {
   flex: none;
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: var(--color-navy);
-}
-.error {
-  margin: 0;
-  color: var(--color-red);
-  font-size: 13px;
-}
-.error:empty {
-  display: none;
+  accent-color: var(--color-link);
 }

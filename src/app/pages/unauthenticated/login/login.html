@@ -1,7 +1,10 @@
 <main id="main-content" class="auth-page">
+  <div class="top-bar">
+    <app-theme-toggle />
+  </div>
   <section class="auth-content" aria-labelledby="page-title">
     <a class="brand" routerLink="/login" aria-label="Sportfication, tela de entrada">
-      <img src="logo.png" width="88" height="86" alt="" />
+      <span class="logo large"><img src="logo.png" alt="" /></span>
       <span>sportfication</span>
     </a>
 
@@ -44,7 +47,7 @@
       </div>
 
       <a class="forgot-password" routerLink="/forgot-password">Esqueceu a senha?</a>
-      <button class="submit-button" type="submit">Entrar</button>
+      <button class="button" type="submit">Entrar</button>
     </form>
 
     <p class="switch-page">Ainda não tem conta? <a routerLink="/sign-up">Criar conta</a></p>

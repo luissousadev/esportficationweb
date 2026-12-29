@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle';
 
 function passwordsMatch(form: AbstractControl): ValidationErrors | null {
   return form.get('password')?.value === form.get('confirmPassword')?.value
@@ -18,9 +19,9 @@ function passwordsMatch(form: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-sign-up-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ThemeToggle],
   templateUrl: './sign-up.html',
-  styleUrl: './sign-up.css',
+  styleUrl: '../auth.css',
 })
 export class SignUpPage {
   private readonly auth = inject(AuthService);

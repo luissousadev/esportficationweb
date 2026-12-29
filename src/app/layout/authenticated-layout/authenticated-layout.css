@@ -14,8 +14,12 @@ nav {
   flex: none;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--color-border);
-  background: #fff;
+  margin: 8px 14px 14px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 30px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 nav a {
   display: flex;
@@ -23,29 +27,27 @@ nav a {
   align-items: center;
   gap: 2px;
   padding: 8px 2px;
-  border-top: 3px solid transparent;
+  border-radius: 24px;
   color: var(--color-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
   text-decoration: none;
 }
 nav a.active {
-  border-top-color: var(--color-red);
-  color: var(--color-navy);
+  background: var(--color-raised);
+  color: var(--color-link);
 }
 nav a:focus-visible {
   outline-offset: -3px;
 }
 .active-run {
   flex: none;
-  padding: 12px 16px;
-  background: var(--color-navy);
+  margin: 8px 14px 0;
+  padding: 13px 16px;
+  border-radius: 24px;
+  background: var(--color-primary);
   color: #fff;
   font-size: 14px;
   font-weight: 650;
   text-align: center;
-}
-.active-run:focus-visible {
-  outline-color: #fff;
-  outline-offset: -5px;
 }

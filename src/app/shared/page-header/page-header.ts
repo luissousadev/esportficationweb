@@ -1,44 +1,36 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ThemeToggle } from '../theme-toggle/theme-toggle';
 
 /** Title of an inner screen, always with a Back link to its parent. */
 @Component({
   selector: 'app-page-header',
-  imports: [RouterLink],
+  imports: [RouterLink, ThemeToggle],
   template: `
-    <a class="back-link" [routerLink]="backTo()">
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-        <path
-          d="m15 5-7 7 7 7"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      Voltar
-    </a>
+    <div class="top-bar">
+      <a class="back-link" [routerLink]="backTo()">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path
+            d="m15 5-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Voltar
+      </a>
+      <app-theme-toggle />
+    </div>
     <h1>{{ heading() }}</h1>
   `,
   styles: `
     :host {
       display: block;
     }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      min-height: 44px;
-      margin-left: -8px;
-      padding-right: 12px;
-      color: var(--color-navy);
-      font-size: 15px;
-      font-weight: 650;
-      text-decoration: none;
-    }
     h1 {
-      margin: 4px 0 0;
+      margin: 14px 0 0;
     }
   `,
 })

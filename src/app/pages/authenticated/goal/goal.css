@@ -1,43 +1,10 @@
 .intro {
   margin: 0;
   font-size: 14px;
-  line-height: 1.5;
-}
-form,
-.field {
-  display: flex;
-  flex-direction: column;
+  line-height: 1.55;
 }
 form {
+  display: flex;
+  flex-direction: column;
   gap: 20px;
-}
-.field {
-  gap: 8px;
-}
-.field label {
-  font-size: 14px;
-  font-weight: 650;
-}
-.field input,
-select {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: #fff;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 16px;
-}
-select[aria-invalid='true'] {
-  border-color: var(--color-red);
-}
-.error {
-  margin: 0;
-  color: var(--color-red);
-  font-size: 13px;
-}
-.error:empty {
-  display: none;
 }

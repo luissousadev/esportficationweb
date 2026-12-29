@@ -1,15 +1,16 @@
 <div class="page">
   <header class="welcome">
-    <img src="logo.png" width="52" height="51" alt="Sportfication" />
+    <span class="logo"><img src="logo.png" alt="Sportfication" /></span>
     <div>
       <p class="muted">{{ progress.today() | date: dateFormat }}</p>
       <h1>Olá, {{ name() }}</h1>
     </div>
+    <app-theme-toggle />
   </header>
 
   <app-run-data>
     @if (milestone.celebrating()) {
-      <section class="card celebration" role="status">
+      <section class="card hero" role="status">
         <h2>★ Primeira semana com a meta batida!</h2>
         <p>Você atingiu sua própria meta semanal pela primeira vez. Essa conquista é sua.</p>
         <button class="button secondary" type="button" (click)="milestone.finishCelebration()">
@@ -62,9 +63,9 @@
     }
 
     @if (progress.goal(); as goal) {
-      <section class="card" aria-labelledby="goal-title">
+      <section class="card hero" aria-labelledby="goal-title">
         <h2 id="goal-title">Meta da semana</h2>
-        <p class="muted">
+        <p>
           {{ progress.week().start | date: 'dd/MM' }} a {{ progress.week().end | date: 'dd/MM' }}
         </p>
         <div class="score">

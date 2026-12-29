@@ -38,7 +38,7 @@
       </p>
     }
 
-    <section class="card metrics" aria-label="Sua corrida">
+    <section class="card hero metrics" aria-label="Sua corrida">
       <p class="state">
         {{
           session.status === 'running'
@@ -48,7 +48,7 @@
               : 'Finalizada'
         }}
       </p>
-      <p class="time" role="timer">{{ tracker.elapsedSeconds() | clock }}</p>
+      <p class="timer" role="timer">{{ tracker.elapsedSeconds() | clock }}</p>
       <dl>
         <div>
           <dt>Distância</dt>
@@ -60,7 +60,7 @@
         </div>
       </dl>
       @if (session.status === 'running') {
-        <p class="muted" role="status">
+        <p role="status">
           @switch (tracker.gpsSignal()) {
             @case ('good') {
               GPS com bom sinal.
