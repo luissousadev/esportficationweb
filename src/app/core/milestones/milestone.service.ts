@@ -44,7 +44,7 @@ export class MilestoneService {
   constructor() {
     effect(() => {
       const key = this.key();
-      if (!key || !this.isActive() || !this.progress.goal()?.reached) return;
+      if (!key || !this.isActive() || !this.progress.goals().week?.reached) return;
       untracked(() => {
         if (this.earned()) return;
         writeStored(key, true);

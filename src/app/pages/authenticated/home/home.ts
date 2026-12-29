@@ -7,13 +7,16 @@ import { ProfileService } from '../../../core/profile/profile.service';
 import { answerLabel } from '../../../core/profile/runner-questions';
 import { ProgressService } from '../../../core/progress/progress.service';
 import { RunTracker } from '../../../core/tracking/run-tracker';
+import { workoutName } from '../../../core/workouts/workout';
+import { resultText } from '../../../core/workouts/workout-progress';
 import { DistancePipe, PacePipe } from '../../../shared/format.pipes';
+import { GoalRow } from '../../../shared/goal-row/goal-row';
 import { RunData } from '../../../shared/run-data/run-data';
 import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DatePipe, DistancePipe, PacePipe, RouterLink, RunData, ThemeToggle],
+  imports: [DatePipe, DistancePipe, GoalRow, PacePipe, RouterLink, RunData, ThemeToggle],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -23,6 +26,8 @@ export class HomePage implements OnDestroy {
   protected readonly milestone = inject(MilestoneService);
   protected readonly progress = inject(ProgressService);
   protected readonly tracker = inject(RunTracker);
+  protected readonly resultText = resultText;
+  protected readonly workoutName = workoutName;
   protected readonly dateFormat = "EEEE, d 'de' MMMM";
   protected readonly name = computed(() => this.profile()?.displayName || this.auth.user()?.name);
 

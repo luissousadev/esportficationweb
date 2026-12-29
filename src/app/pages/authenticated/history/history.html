@@ -38,6 +38,11 @@
                   {{ run.status === 'completed' ? 'Completa' : 'Não concluída' }}
                 </span>
               </span>
+              @if (run.workout; as result) {
+                <span class="row">
+                  <span>Treino</span><span>{{ workoutName(result.workout) }}</span>
+                </span>
+              }
               <span class="row">
                 <span>Distância</span><span>{{ run.distanceKm | distance }}</span>
               </span>

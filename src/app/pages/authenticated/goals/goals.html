@@ -1,0 +1,61 @@
+<div class="page">
+  <app-page-header heading="Metas e treinos" backTo="/home" />
+  <app-run-data>
+    <section class="card" aria-labelledby="workout-title">
+      <h2 id="workout-title">Treino de hoje</h2>
+      @for (item of progress.todayWorkouts(); track item.workout.id) {
+        <div class="workout">
+          <h3>{{ workoutName(item.workout) }}</h3>
+          @if (item.run; as run) {
+            <p>
+              <strong>{{ run.workout!.reached ? 'Meta atingida' : 'Meta não atingida' }}</strong>
+              {{ resultText(run.workout!, run) }}
+            </p>
+            <a class="button secondary" [routerLink]="['/history', run.id]">Ver resultado</a>
+          } @else {
+            <p class="muted">{{ planDetails(item.workout.plan) }}</p>
+            <a class="button" routerLink="/run" [queryParams]="{ workout: item.workout.id }">
+              Começar treino
+            </a>
+          }
+        </div>
+      } @empty {
+        <p class="muted">Nenhum treino para hoje. Cada treino tem a sua própria meta.</p>
+      }
+      <a class="button secondary" routerLink="/workouts">Meus treinos</a>
+    </section>
+
+    @for (period of periods; track period.value) {
+      <section class="card">
+        @if (progress.goals()[period.value]; as goal) {
+          <app-goal-row [label]="period.label" [goal]="goal" />
+          @switch (period.value) {
+            @case ('week') {
+              <p class="muted range">
+                {{ progress.week().start | date: 'dd/MM' }} a
+                {{ progress.week().end | date: 'dd/MM' }}
+              </p>
+            }
+            @case ('month') {
+              <p class="muted range">{{ monthStart() | date: "MMMM 'de' y" }}</p>
+            }
+          }
+        } @else {
+          <h2>{{ period.label }}</h2>
+          <p class="muted">{{ period.missing }}</p>
+          <a class="button secondary" [routerLink]="profile() ? '/goal' : '/onboarding/1'">
+            Definir meta
+          </a>
+        }
+      </section>
+    }
+
+    @if (progress.hasGoals()) {
+      <a class="button" routerLink="/goal">Editar metas</a>
+    }
+    <p class="card muted">
+      Cada corrida completa conta uma vez no dia, na semana e no mês em que começou, com ou sem
+      treino. A semana vai de segunda a domingo.
+    </p>
+  </app-run-data>
+</div>

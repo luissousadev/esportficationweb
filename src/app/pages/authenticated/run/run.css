@@ -55,3 +55,30 @@ dd {
   min-height: 58px;
   font-size: 17px;
 }
+.step {
+  text-align: center;
+}
+.step p {
+  margin: 0;
+}
+.step h2 {
+  margin: 4px 0 0;
+}
+.card.step .left {
+  color: var(--color-link);
+  font-size: 44px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  letter-spacing: -1.2px;
+  line-height: 1.2;
+}
+.step.rest {
+  border-color: var(--color-link);
+  background: var(--color-raised);
+}
+.step .button {
+  margin-top: 12px;
+}
+.step.rest .button {
+  background: var(--color-surface);
+}

@@ -1,5 +1,5 @@
 <div class="page">
-  <app-page-header heading="Corrida com GPS" backTo="/home" />
+  <app-page-header [heading]="heading()" backTo="/home" />
 
   @switch (tracker.error()) {
     @case ('denied') {
@@ -36,6 +36,36 @@
       <p class="card" role="status">
         O app foi fechado durante a corrida. Ela está pausada, com o que foi medido até ali.
       </p>
+    }
+
+    @if (isAnotherWorkout()) {
+      <p class="card" role="status">
+        Você já tem uma corrida aberta. Finalize ou descarte essa corrida antes de começar outro
+        treino.
+      </p>
+    }
+
+    @if (confirming() !== 'finish') {
+      @if (step(); as step) {
+        <section class="card step" [class.rest]="session.workout?.phase === 'rest'">
+          <h2 role="status">{{ step.title }}</h2>
+          @if (step.seconds !== null) {
+            <p class="left">{{ step.seconds | clock }}</p>
+          } @else if (step.left) {
+            <p class="left">{{ step.left }}</p>
+          } @else {
+            <p>A corrida continua gravando até você tocar em "Finalizar".</p>
+          }
+          @if (step.note) {
+            <p class="muted">{{ step.note }}</p>
+          }
+          @if (session.workout?.phase === 'rest' && session.status === 'running') {
+            <button class="button secondary" type="button" (click)="tracker.skipRest()">
+              Pular descanso
+            </button>
+          }
+        </section>
+      }
     }
 
     <section class="card hero metrics" aria-label="Sua corrida">
@@ -101,11 +131,12 @@
             meta.
           }
         </p>
+        @if (unfinished(); as done) {
+          <p>A meta do treino ainda não foi atingida: {{ done }}.</p>
+        }
         <div class="actions">
           <button class="button" type="button" (click)="finish()">Salvar corrida</button>
-          <button class="button secondary" type="button" (click)="confirming.set(null)">
-            Cancelar
-          </button>
+          <button class="button secondary" type="button" (click)="resume()">Continuar</button>
         </div>
       </section>
     } @else {
@@ -148,6 +179,7 @@
       </button>
     }
   } @else if (tracker.watching()) {
+    <ng-container [ngTemplateOutlet]="goal" />
     <section class="card" aria-labelledby="position-title">
       <h2 id="position-title">Onde você está</h2>
       @if (tracker.fix(); as fix) {
@@ -166,15 +198,16 @@
       class="button start"
       type="button"
       [disabled]="!tracker.fix()"
-      (click)="tracker.start()"
+      (click)="tracker.start(chosen())"
     >
-      Iniciar corrida
+      {{ chosen() ? 'Iniciar treino' : 'Iniciar corrida' }}
     </button>
     <p class="card muted">
       Mantenha a página aberta e a tela ligada durante a corrida. Com a tela bloqueada, o navegador
       para de medir.
     </p>
   } @else {
+    <ng-container [ngTemplateOutlet]="goal" />
     <section class="card">
       <h2>Por que pedimos sua localização</h2>
       <p>
@@ -192,4 +225,18 @@
     </button>
     <a class="button secondary" routerLink="/home">Agora não</a>
   }
+
+  <ng-template #goal>
+    <section class="card" aria-labelledby="choice-title">
+      @if (chosen(); as workout) {
+        <h2 id="choice-title">Treino: {{ workoutName(workout) }}</h2>
+        <p>{{ planDetails(workout.plan) }}</p>
+        <a class="button secondary" routerLink="/workouts">Trocar treino</a>
+      } @else {
+        <h2 id="choice-title">Corrida livre</h2>
+        <p>Sem meta de treino. Se preferir, escolha tiros, tempo ou distância.</p>
+        <a class="button secondary" routerLink="/workouts">Escolher treino</a>
+      }
+    </section>
+  </ng-template>
 </div>

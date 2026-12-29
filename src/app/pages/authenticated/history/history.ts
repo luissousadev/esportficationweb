@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { runsInWeek } from '../../../core/progress/progress';
 import { ProgressService } from '../../../core/progress/progress.service';
 import { RunStore, StatusFilter, WeekFilter } from '../../../core/runs/run.store';
+import { workoutName } from '../../../core/workouts/workout';
 import { DistancePipe, DurationPipe } from '../../../shared/format.pipes';
 import { PageHeader } from '../../../shared/page-header/page-header';
 import { RunData } from '../../../shared/run-data/run-data';
@@ -17,6 +18,7 @@ import { RunData } from '../../../shared/run-data/run-data';
 export class HistoryPage {
   private readonly progress = inject(ProgressService);
   protected readonly store = inject(RunStore);
+  protected readonly workoutName = workoutName;
 
   protected readonly runs = computed(() => {
     const week = this.store.weekFilter();

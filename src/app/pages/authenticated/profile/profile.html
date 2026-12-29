@@ -72,19 +72,19 @@
     </section>
 
     <section class="card" aria-labelledby="goal-title">
-      <h2 id="goal-title">Minha meta</h2>
-      @if (profile.weeklyTarget; as target) {
-        <dl class="details">
+      <h2 id="goal-title">Minhas metas</h2>
+      <dl class="details">
+        @for (goal of goals(); track goal.label) {
           <div>
-            <dt>Meta semanal</dt>
-            <dd>{{ target }} {{ target === 1 ? 'corrida' : 'corridas' }}</dd>
+            <dt>{{ goal.label }}</dt>
+            <dd>{{ goal.text }}</dd>
           </div>
-        </dl>
-        <a class="button" routerLink="/goal">Editar meta</a>
-      } @else {
-        <p>Você ainda não definiu uma meta semanal.</p>
-        <a class="button" routerLink="/goal">Definir minha meta</a>
-      }
+        }
+      </dl>
+      <div class="actions">
+        <a class="button" routerLink="/goal">Editar metas</a>
+        <a class="button secondary" routerLink="/workouts">Meus treinos</a>
+      </div>
     </section>
   } @else {
     <section class="card">

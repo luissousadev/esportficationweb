@@ -16,14 +16,13 @@ import {
   LIMITS,
   ageOn,
   isGender,
-  isWithin,
-  parseDecimal,
 } from '../../../core/game-profile/game-profile';
 import {
   GameProfileDraft,
   GameProfileService,
 } from '../../../core/game-profile/game-profile.service';
 import { CLOCK } from '../../../core/platform/clock';
+import { decimalText, isWithin, parseDecimal } from '../../../core/platform/numbers';
 import { PageHeader } from '../../../shared/page-header/page-header';
 
 /** Collects the data required to start the gamification. */
@@ -139,8 +138,4 @@ function toDraft(saved: Partial<GameProfile> | null): GameProfileDraft {
     hasConditions: conditions === undefined ? null : conditions !== null,
     conditions: conditions ?? '',
   };
-}
-
-function decimalText(value: number | undefined): string {
-  return value === undefined ? '' : String(value).replace('.', ',');
 }

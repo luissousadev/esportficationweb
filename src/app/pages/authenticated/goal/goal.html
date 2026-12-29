@@ -1,8 +1,44 @@
 <div class="page">
-  <app-page-header heading="Minha meta" backTo="/profile" />
-  <p class="muted intro">Sua meta é pessoal, e você pode mudá-la quando quiser.</p>
+  <app-page-header heading="Minhas metas" backTo="/goals" />
+  <p class="muted intro">
+    Use só as metas que fizerem sentido para você. Elas são independentes, e você pode mudá-las
+    quando quiser. A meta de cada treino fica no próprio treino.
+  </p>
 
   <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @for (period of periods; track period.value) {
+      <section class="card goal" [formGroupName]="period.value">
+        <div class="field">
+          <label [attr.for]="period.value + '-unit'">{{ period.label }}</label>
+          <select [id]="period.value + '-unit'" formControlName="unit">
+            <option value="">Sem meta</option>
+            @for (unit of units; track unit.value) {
+              <option [value]="unit.value">{{ unit.label }}</option>
+            }
+          </select>
+        </div>
+        @if (amountLabel(period.value); as amount) {
+          <div class="field">
+            <label [attr.for]="period.value + '-target'">{{ amount }} {{ period.of }}</label>
+            <input
+              [id]="period.value + '-target'"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              formControlName="target"
+              [attr.aria-invalid]="isInvalid(period.value)"
+              [attr.aria-describedby]="period.value + '-error'"
+            />
+            <p [id]="period.value + '-error'" class="error">
+              @if (isInvalid(period.value)) {
+                {{ limits(period.value) }}
+              }
+            </p>
+          </div>
+        }
+      </section>
+    }
+
     <div class="field">
       <label for="display-name">Como podemos chamar você? (opcional)</label>
       <input
@@ -14,26 +50,6 @@
       />
     </div>
 
-    <div class="field">
-      <label for="weekly-target">Corridas por semana</label>
-      <select
-        id="weekly-target"
-        formControlName="weeklyTarget"
-        [attr.aria-invalid]="isTargetInvalid()"
-        aria-describedby="weekly-target-error"
-      >
-        <option [ngValue]="null">Escolha um número</option>
-        @for (target of targets; track target) {
-          <option [ngValue]="target">{{ target }}</option>
-        }
-      </select>
-      <p id="weekly-target-error" class="error">
-        @if (isTargetInvalid()) {
-          Escolha quantas corridas quer fazer por semana.
-        }
-      </p>
-    </div>
-
-    <button class="button" type="submit">Salvar meta</button>
+    <button class="button" type="submit">Salvar metas</button>
   </form>
 </div>

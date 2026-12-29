@@ -1,0 +1,196 @@
+<div class="page">
+  <app-page-header [heading]="id() ? 'Editar treino' : 'Criar treino'" backTo="/workouts" />
+
+  @if (id() && !editing()) {
+    <section class="card">
+      <h2>Treino não encontrado</h2>
+      <p class="muted">Volte aos seus treinos e escolha outro.</p>
+    </section>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="save(false)" novalidate>
+      <fieldset>
+        <legend>Formato do treino</legend>
+        <div class="kinds">
+          @for (kind of kinds; track kind.value) {
+            <label>
+              <input type="radio" formControlName="kind" [value]="kind.value" />
+              {{ kind.label }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @switch (form.controls.kind.value) {
+        @case ('intervals') {
+          <div class="pair">
+            <div class="field">
+              <label for="repetitions">Quantos tiros</label>
+              <input
+                id="repetitions"
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                formControlName="repetitions"
+                [attr.aria-invalid]="isInvalid('repetitions')"
+                aria-describedby="repetitions-error"
+              />
+            </div>
+            <div class="field">
+              <label for="repetition-km">Km por tiro</label>
+              <input
+                id="repetition-km"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                formControlName="repetitionKm"
+                [attr.aria-invalid]="isInvalid('repetitionKm')"
+                aria-describedby="repetition-hint repetition-error"
+              />
+            </div>
+          </div>
+          <p id="repetition-hint" class="muted hint">Para 400 m, digite 0,4.</p>
+          <p id="repetitions-error" class="error">
+            @if (isInvalid('repetitions')) {
+              Digite quantos tiros, de 1 a 50.
+            }
+          </p>
+          <p id="repetition-error" class="error">
+            @if (isInvalid('repetitionKm')) {
+              Digite os km por tiro, de 0,1 a 42.
+            }
+          </p>
+          <fieldset aria-describedby="rest-hint rest-error">
+            <legend>Descanso entre os tiros</legend>
+            <div class="pair">
+              <div class="field">
+                <label for="rest-minutes">Minutos</label>
+                <input
+                  id="rest-minutes"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  formControlName="restMinutes"
+                  [attr.aria-invalid]="isRestInvalid()"
+                />
+              </div>
+              <div class="field">
+                <label for="rest-seconds">Segundos</label>
+                <input
+                  id="rest-seconds"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  formControlName="restSeconds"
+                  [attr.aria-invalid]="isRestInvalid()"
+                />
+              </div>
+            </div>
+          </fieldset>
+          <p id="rest-hint" class="muted hint">Para correr sem descanso, digite 0.</p>
+          <p id="rest-error" class="error">
+            @if (isRestInvalid()) {
+              Digite o descanso, de 0 a 10 minutos. Os segundos vão até 59.
+            }
+          </p>
+        }
+        @case ('time') {
+          <div class="field">
+            <label for="minutes">Por quantos minutos</label>
+            <input
+              id="minutes"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              formControlName="minutes"
+              [attr.aria-invalid]="isInvalid('minutes')"
+              aria-describedby="minutes-error"
+            />
+            <p id="minutes-error" class="error">
+              @if (isInvalid('minutes')) {
+                Digite os minutos, de 1 a 600, sem vírgula.
+              }
+            </p>
+          </div>
+        }
+        @case ('distance') {
+          <div class="field">
+            <label for="distance-km">Quantos km</label>
+            <input
+              id="distance-km"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              formControlName="distanceKm"
+              [attr.aria-invalid]="isInvalid('distanceKm')"
+              aria-describedby="distance-error"
+            />
+            <p id="distance-error" class="error">
+              @if (isInvalid('distanceKm')) {
+                Digite os km, de 0,1 a 100.
+              }
+            </p>
+          </div>
+        }
+      }
+
+      <section class="card hero" aria-live="polite">
+        <h2>Resumo do treino</h2>
+        <p>
+          @if (plan(); as plan) {
+            {{ planDetails(plan) }}
+          } @else {
+            Complete os campos para ver o resumo.
+          }
+        </p>
+      </section>
+
+      <div class="field">
+        <label for="name">Nome (opcional)</label>
+        <input
+          id="name"
+          type="text"
+          autocomplete="off"
+          formControlName="name"
+          placeholder="Ex.: tiros de terça"
+          [attr.maxlength]="limits.nameLength"
+        />
+      </div>
+      <div class="field">
+        <label for="date">Data prevista (opcional)</label>
+        <input id="date" type="date" formControlName="date" />
+      </div>
+
+      <button class="button" type="button" (click)="save(true)">Salvar e começar</button>
+      <button class="button secondary" type="submit">Salvar</button>
+    </form>
+
+    @if (editing(); as workout) {
+      @if (confirmingRemoval()) {
+        <section class="card" role="alert">
+          <h2>Excluir este treino?</h2>
+          <p>As corridas já feitas com ele continuam no histórico.</p>
+          <div class="actions">
+            <button class="button danger" type="button" (click)="remove(workout.id)">
+              Excluir
+            </button>
+            <button class="button secondary" type="button" (click)="confirmingRemoval.set(false)">
+              Cancelar
+            </button>
+          </div>
+        </section>
+      } @else {
+        <div class="actions more">
+          <a
+            class="button secondary"
+            routerLink="/workouts/new"
+            [queryParams]="{ from: workout.id }"
+            >Duplicar</a
+          >
+          <button class="button secondary" type="button" (click)="confirmingRemoval.set(true)">
+            Excluir treino
+          </button>
+        </div>
+      }
+    }
+  }
+</div>

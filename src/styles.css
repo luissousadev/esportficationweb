@@ -215,6 +215,13 @@ p.card {
   overflow-wrap: anywhere;
 }
 
+.details + .actions {
+  margin-top: 14px;
+}
+.card .error {
+  margin: 0;
+}
+
 /* Buttons */
 .button {
   display: inline-flex;

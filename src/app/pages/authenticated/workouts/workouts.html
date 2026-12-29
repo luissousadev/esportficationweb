@@ -1,0 +1,48 @@
+<div class="page">
+  <app-page-header heading="Meus treinos" backTo="/goals" />
+  <p class="muted intro">
+    Cada treino tem a sua própria meta: tiros, tempo ou distância. Escolha um para começar.
+  </p>
+  <a class="button" routerLink="/workouts/new">Criar treino</a>
+
+  @if (service.saveFailed()) {
+    <p class="card" role="alert">
+      Este navegador não conseguiu gravar seus treinos. Ao recarregar, a mudança pode se perder.
+    </p>
+  }
+
+  @if (service.workouts().length) {
+    <ul>
+      @for (workout of service.workouts(); track workout.id) {
+        <li class="card">
+          <h2>{{ workoutName(workout) }}</h2>
+          <p>{{ planDetails(workout.plan) }}</p>
+          @if (workout.date) {
+            <p class="muted">Previsto para {{ workout.date | date: 'EEE, dd/MM' }}</p>
+          }
+          <div class="actions">
+            <a
+              class="button"
+              routerLink="/run"
+              [queryParams]="{ workout: workout.id }"
+              [attr.aria-label]="'Começar ' + workoutName(workout)"
+              >Começar</a
+            >
+            <a
+              class="button secondary"
+              [routerLink]="['/workouts', workout.id]"
+              [attr.aria-label]="'Editar ' + workoutName(workout)"
+              >Editar</a
+            >
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <section class="card">
+      <h2>Nenhum treino ainda</h2>
+      <p class="muted">Crie o primeiro, como 10 tiros de 1 km, 30 minutos ou 5 km.</p>
+    </section>
+  }
+  <a class="button secondary" routerLink="/run">Corrida livre, sem treino</a>
+</div>

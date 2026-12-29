@@ -14,33 +14,21 @@
   margin: 0;
   font-size: 21px;
 }
-.score {
+.goals {
+  --goal-track: #ffffff38;
+  --goal-fill: #9bd5ff;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 18px;
 }
-.score strong {
-  font-size: 48px;
-  font-weight: 750;
-  letter-spacing: -1.5px;
-  line-height: 1.1;
+.goals h2,
+.goals .workout p {
+  margin: 0;
 }
-.score span {
-  font-size: 20px;
-  font-weight: 700;
-}
-.bar {
-  height: 12px;
-  margin: 12px 0 14px;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #ffffff38;
-}
-.bar span {
-  display: block;
-  height: 100%;
-  border-radius: 6px;
-  background: #9bd5ff;
+.workout h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
 }
 .card .objective {
   margin-bottom: 4px;

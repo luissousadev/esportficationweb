@@ -1,6 +1,14 @@
 import { DEMO_RUNS, THIRD_COMPLETED_RUN } from '../runs/run.fixtures';
 import { Run } from '../runs/run.models';
-import { goalProgress, isValidRun, runsInWeek, startOfWeek, summarizeWeek } from './progress';
+import {
+  PeriodSummary,
+  goalProgress,
+  isValidRun,
+  periodRange,
+  runsInWeek,
+  startOfWeek,
+  summarizeWeek,
+} from './progress';
 
 const monday = new Date(2026, 11, 21);
 const runAt = (startedAt: string): Run => ({ ...DEMO_RUNS[0], id: startedAt, startedAt });
@@ -37,23 +45,50 @@ describe('Weekly progress', () => {
     expect(isValidRun({ ...DEMO_RUNS[0], distanceKm: null })).toBe(false);
   });
 
+  const total = (values: Partial<PeriodSummary>) => ({ ...summarizeWeek([], monday), ...values });
+
   it.each([
     [0, 3, 0, 3, false],
     [2, 3, 67, 1, false],
     [3, 3, 100, 0, true],
     [4, 3, 100, 0, true],
-  ])(
-    'should compare %i runs with a goal of %i',
-    (completed, target, percent, remaining, reached) => {
-      expect(goalProgress(completed, target)).toEqual({
-        completed,
-        target,
-        percent,
-        remaining,
-        reached,
-      });
-    },
-  );
+  ])('should compare %i runs with a goal of %i', (done, target, percent, remaining, reached) => {
+    expect(goalProgress(total({ completed: done }), { unit: 'runs', target })).toEqual({
+      unit: 'runs',
+      done,
+      target,
+      percent,
+      remaining,
+      reached,
+    });
+  });
+
+  it('should never show an unfinished goal as complete', () => {
+    expect(goalProgress(total({ distanceKm: 4.999 }), { unit: 'km', target: 5 })).toMatchObject({
+      done: 4.99,
+      percent: 99,
+      remaining: 0.01,
+      reached: false,
+    });
+    expect(
+      goalProgress(total({ durationSeconds: 1799 }), { unit: 'minutes', target: 30 }),
+    ).toMatchObject({ done: 29, percent: 99, remaining: 1, reached: false });
+    expect(
+      goalProgress(total({ distanceKm: 0.1 + 0.2 + 4.7 }), { unit: 'km', target: 5 }).reached,
+    ).toBe(true);
+  });
+
+  it('should limit the day and the month in local time', () => {
+    const date = new Date(2026, 11, 31, 15);
+    expect(periodRange('day', date)).toEqual({
+      start: new Date(2026, 11, 31),
+      next: new Date(2027, 0, 1),
+    });
+    expect(periodRange('month', date)).toEqual({
+      start: new Date(2026, 11, 1),
+      next: new Date(2027, 0, 1),
+    });
+  });
 
   it('should reach the goal with the third completed run', () => {
     expect(summarizeWeek([...DEMO_RUNS, THIRD_COMPLETED_RUN], monday).completed).toBe(3);

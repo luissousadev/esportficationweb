@@ -6,6 +6,7 @@ import { AuthService } from './core/auth/auth.service';
 import { ProfileService } from './core/profile/profile.service';
 import { RunStore } from './core/runs/run.store';
 import { LocationError, LocationProvider } from './core/tracking/location.provider';
+import { WorkoutService } from './core/workouts/workout.service';
 import { Fix } from './core/tracking/run-session';
 import { RunTracker } from './core/tracking/run-tracker';
 
@@ -42,7 +43,7 @@ describe('GPS run', () => {
       comfortDistance: '5-to-10',
       weeklyFrequency: 3,
       objective: 'pace',
-      weeklyTarget: 3,
+      goals: { day: null, week: { unit: 'runs', target: 3 }, month: null },
       showAchievements: true,
     });
     harness = await RouterTestingHarness.create();
@@ -156,7 +157,7 @@ describe('GPS run', () => {
     expect(JSON.stringify({ ...localStorage })).not.toContain('-46.6');
   });
 
-  it('should pause at once on Finalizar and stay paused after canceling', async () => {
+  it('should pause at once on Finalizar and resume on Continuar', async () => {
     await start();
     await startRunning();
     await move(10);
@@ -168,14 +169,19 @@ describe('GPS run', () => {
     // Neither time nor movement counts while the user decides.
     await move(10);
     vi.setSystemTime(Date.now() + 60_000);
-    await click('Cancelar');
-    expect(text()).toContain('Pausada');
     expect(text()).toContain('0:40');
     expect(text()).toContain('0,11 km');
-    expect(gps.watching).toBe(0);
-
-    await click('Retomar');
+    await click('Continuar');
+    expect(text()).toContain('Em andamento');
+    expect(text()).toContain('0:40');
+    expect(text()).not.toContain('Finalizar a corrida?');
     expect(gps.watching).toBe(1);
+
+    // A run that was already paused also resumes.
+    await click('Pausar');
+    await click('Finalizar');
+    await click('Continuar');
+    expect(text()).toContain('Em andamento');
     await move(11);
     await click('Finalizar');
     vi.setSystemTime(Date.now() + 60_000);
@@ -244,6 +250,89 @@ describe('GPS run', () => {
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/^\/history\/.+/));
     await open('/history');
     expect(root().querySelectorAll('li a')).toHaveLength(1);
+  });
+
+  it('should follow intervals with rest, stay stopped on Finalizar, and save the result', async () => {
+    await start();
+    TestBed.inject(WorkoutService).save({
+      id: 'w1',
+      name: '',
+      date: '2026-12-28',
+      plan: { kind: 'intervals', repetitions: 3, distanceM: 100, restSeconds: 30 },
+    });
+    await open('/run?workout=w1');
+    expect(text()).toContain('Treino: 3 x 100 m');
+    await click('Ativar localização');
+    await move(1);
+    await click('Iniciar treino');
+    expect(text()).toContain('Tiro 1 de 3');
+    expect(text()).not.toContain('Corrida em andamento');
+    await move(5);
+    expect(text()).toContain('50 m');
+    await move(5);
+    expect(text()).toContain('Descanso');
+    expect(text()).toContain('Depois: tiro 2 de 3');
+
+    // The rest stops with the run and continues from the same point.
+    const left = root().querySelector('.step .left')!.textContent;
+    await click('Finalizar');
+    vi.setSystemTime(Date.now() + 90_000);
+    expect(text()).not.toContain('Pular descanso');
+    await click('Continuar');
+    expect(root().querySelector('.step .left')!.textContent).toBe(left);
+    await click('Pular descanso');
+    expect(text()).toContain('Tiro 2 de 3');
+    await move(11);
+    expect(text()).toContain('Depois: tiro 3 de 3');
+
+    // Closing the page brings the workout back paused, in the same step.
+    window.dispatchEvent(new Event('pagehide'));
+    await start();
+    await open('/run');
+    expect(text()).toContain('Depois: tiro 3 de 3');
+    await click('Finalizar');
+    expect(text()).toContain('ainda não foi atingida: 2 de 3 tiros');
+    await click('Salvar corrida');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/^\/history\/.+/));
+    await open(TestBed.inject(Router).url);
+    expect(text()).toContain('Meta não atingida: 2 de 3 tiros.');
+    expect(root().querySelectorAll('tbody tr')).toHaveLength(2);
+
+    // The run counts for the periods, and deleting the workout keeps the result.
+    TestBed.inject(WorkoutService).remove('w1');
+    await open('/goals');
+    expect(text()).toContain('1/3');
+    expect(text()).toContain('2 de 3 tiros');
+  });
+
+  it('should keep the distance of a time workout as it was at the goal', async () => {
+    await start();
+    TestBed.inject(WorkoutService).save({
+      id: 'w2',
+      name: 'Leve',
+      date: null,
+      plan: { kind: 'time', minutes: 1 },
+    });
+    await open('/run?workout=w2');
+    await click('Ativar localização');
+    await move(1);
+    await click('Iniciar treino');
+    await move(5);
+    expect(text()).toContain('0:40');
+    await move(10);
+    expect(text()).toContain('Meta do treino atingida!');
+    expect(gps.watching).toBe(1);
+    await move(10);
+    await click('Finalizar');
+    expect(text()).not.toContain('ainda não foi atingida');
+    await click('Salvar corrida');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/^\/history\/.+/));
+    await open('/history');
+    const [run] = TestBed.inject(RunStore).runs();
+    expect(run.distanceKm).toBeCloseTo(0.278, 2);
+    expect(run.workout).toMatchObject({ reached: true });
+    expect(run.workout!.laps[0].seconds).toBe(60);
+    expect(run.workout!.laps[0].distanceM).toBeCloseTo(155.7, 0);
   });
 
   it('should load the streets only after the user asks for them', async () => {

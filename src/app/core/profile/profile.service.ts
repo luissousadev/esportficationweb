@@ -1,24 +1,22 @@
 import { Injectable, inject, linkedSignal, signal } from '@angular/core';
-import { DEMO_USER_ID, DEMO_WEEKLY_TARGET } from '../auth/auth.mock-data';
+import { DEMO_GOALS, DEMO_USER_ID } from '../auth/auth.mock-data';
 import { AuthService } from '../auth/auth.service';
+import { GoalUnit, Goals, NO_GOALS, Period, isGoals } from '../goals/goals';
 import { readStored, writeStored } from '../platform/storage';
 import { QUESTIONS, RunnerAnswers, isAnswered } from './runner-questions';
-
-export const MIN_WEEKLY_TARGET = 1;
-export const MAX_WEEKLY_TARGET = 7;
 
 export interface RunnerProfile extends RunnerAnswers {
   /** Optional. An empty value falls back to the account name. */
   displayName: string;
-  /** Null until the runner sets a goal. The answers never change it. */
-  weeklyTarget: number | null;
+  /** Null in each period without a goal. The answers never change them. */
+  goals: Goals;
   /** False shows the neutral version, without achievements. */
   showAchievements: boolean;
 }
 
-export interface GoalDraft {
+/** Goal form as typed. An empty unit means no goal. */
+export interface GoalDraft extends Record<Period, { unit: GoalUnit | ''; target: string }> {
   displayName: string;
-  weeklyTarget: number | null;
 }
 
 /** Saves preferences in this browser only, under the account id. */
@@ -28,7 +26,8 @@ export class ProfileService {
   private readonly current = linkedSignal<RunnerProfile | null>(() => {
     const id = this.auth.user()?.id;
     const stored = id ? readStored(storageKey(id)) : null;
-    return isProfile(stored) ? stored : null;
+    const profile = withGoals(stored);
+    return isProfile(profile) ? profile : null;
   });
 
   /** Null until the runner finishes the onboarding questions. */
@@ -60,10 +59,10 @@ export class ProfileService {
     const { comfortDistance, weeklyFrequency, objective } = this.answers();
     if (!comfortDistance || !weeklyFrequency || !objective) return;
     const profile = this.current();
-    const firstTarget = this.auth.user()?.id === DEMO_USER_ID ? DEMO_WEEKLY_TARGET : null;
+    const firstGoals = this.auth.user()?.id === DEMO_USER_ID ? DEMO_GOALS : NO_GOALS;
     this.save({
       displayName: profile?.displayName ?? '',
-      weeklyTarget: profile ? profile.weeklyTarget : firstTarget,
+      goals: profile?.goals ?? firstGoals,
       showAchievements: profile?.showAchievements ?? true,
       comfortDistance,
       weeklyFrequency,
@@ -81,14 +80,15 @@ function isProfile(value: unknown): value is RunnerProfile {
   return (
     typeof profile?.displayName === 'string' &&
     QUESTIONS.every((question) => isAnswered(question, profile)) &&
-    isTarget(profile.weeklyTarget) &&
+    isGoals(profile.goals) &&
     typeof profile.showAchievements === 'boolean'
   );
 }
 
-function isTarget(value: number | null): boolean {
-  return (
-    value === null ||
-    (Number.isInteger(value) && value >= MIN_WEEKLY_TARGET && value <= MAX_WEEKLY_TARGET)
-  );
+/** Profiles saved before the other periods had only a number of runs per week. */
+function withGoals(value: unknown): unknown {
+  if (typeof value !== 'object' || !value || !('weeklyTarget' in value)) return value;
+  const { weeklyTarget: target, ...profile } = value;
+  const week = target === null ? null : { unit: 'runs', target };
+  return { goals: { ...NO_GOALS, week }, ...profile };
 }

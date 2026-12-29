@@ -18,7 +18,7 @@ export class AuthenticatedLayout {
   protected readonly showActiveRun = computed(
     () =>
       this.tracker.session()?.status === 'running' &&
-      this.router.lastSuccessfulNavigation()?.finalUrl?.toString() !== '/run',
+      !/^\/run(\?|$)/.test(this.router.lastSuccessfulNavigation()?.finalUrl?.toString() ?? ''),
   );
   protected readonly tabs = [
     { path: '/home', label: 'Início', icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4Z' },

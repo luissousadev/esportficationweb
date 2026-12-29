@@ -22,9 +22,14 @@
     <section class="card">
       <h2>{{ tracker.session() ? 'Sua corrida está aberta' : 'Vai correr agora?' }}</h2>
       <p>Acompanhe tempo, distância e percurso com o GPS do celular.</p>
-      <a class="button" routerLink="/run">
-        {{ tracker.session() ? 'Voltar para a corrida' : 'Correr com GPS' }}
-      </a>
+      <div class="actions">
+        <a class="button" routerLink="/run">
+          {{ tracker.session() ? 'Voltar para a corrida' : 'Correr com GPS' }}
+        </a>
+        @if (!tracker.session()) {
+          <a class="button secondary" routerLink="/workouts">Escolher treino</a>
+        }
+      </div>
     </section>
 
     @if (!profile()) {
@@ -62,50 +67,39 @@
       </section>
     }
 
-    @if (progress.goal(); as goal) {
-      <section class="card hero" aria-labelledby="goal-title">
-        <h2 id="goal-title">Meta da semana</h2>
-        <p>
-          {{ progress.week().start | date: 'dd/MM' }} a {{ progress.week().end | date: 'dd/MM' }}
-        </p>
-        <div class="score">
-          <strong>{{ goal.completed }}/{{ goal.target }}</strong>
-          <span>{{ goal.percent }}%</span>
-        </div>
-        <div class="bar" aria-hidden="true"><span [style.width.%]="goal.percent"></span></div>
-        <p class="summary">
-          {{ goal.completed }} de {{ goal.target }}
-          {{ goal.target === 1 ? 'corrida completa' : 'corridas completas' }}.
-          @if (!goal.reached) {
-            {{
-              goal.remaining === 1 ? 'Falta 1 corrida.' : 'Faltam ' + goal.remaining + ' corridas.'
-            }}
-          }
-        </p>
-      </section>
-
-      <section class="card" aria-labelledby="next-title">
-        <h2 id="next-title">Próximo passo</h2>
-        @if (goal.reached) {
-          <p>Você completou a meta desta semana. Não precisa fazer mais nada.</p>
-          <a class="button" routerLink="/evolution">Ver minha semana</a>
-        } @else {
-          <p>
-            Confira sua semana e escolha quando
-            {{ goal.remaining === 1 ? 'a última corrida cabe' : 'as próximas corridas cabem' }} no
-            seu plano, ou ajuste sua meta.
-          </p>
-          <div class="actions">
-            <a class="button" routerLink="/evolution">Ver minha semana</a>
-            <a class="button secondary" routerLink="/goal">Ajustar meta</a>
+    @if (progress.hasGoals() || progress.todayWorkouts().length) {
+      <section class="card hero goals" aria-labelledby="goals-title">
+        <h2 id="goals-title">Metas e treinos</h2>
+        @for (item of progress.todayWorkouts(); track item.workout.id) {
+          <div class="workout">
+            <h3>Treino de hoje: {{ workoutName(item.workout) }}</h3>
+            <p>
+              @if (item.run; as run) {
+                {{ run.workout!.reached ? 'Meta atingida' : 'Meta não atingida' }}:
+                {{ resultText(run.workout!, run) }}.
+              } @else {
+                Ainda não feito.
+              }
+            </p>
           </div>
         }
+        @if (progress.goals().day; as goal) {
+          <app-goal-row label="Hoje" [goal]="goal" />
+        }
+        @if (progress.goals().week; as goal) {
+          <app-goal-row label="Semana" [goal]="goal" />
+        }
+        @if (progress.goals().month; as goal) {
+          <app-goal-row label="Mês" [goal]="goal" />
+        }
+        <a class="button secondary" routerLink="/goals">Ver metas e treinos</a>
       </section>
-    } @else if (profile()) {
+    }
+    @if (profile() && !progress.hasGoals()) {
       <section class="card">
-        <h2>Defina sua meta semanal</h2>
-        <p>Escolha quantas corridas por semana cabem no seu plano para acompanhar seu progresso.</p>
-        <a class="button" routerLink="/goal">Definir minha meta</a>
+        <h2>Defina suas metas</h2>
+        <p>Escolha metas para o dia, a semana ou o mês e acompanhe seu progresso.</p>
+        <a class="button" routerLink="/goal">Definir minhas metas</a>
       </section>
     }
 

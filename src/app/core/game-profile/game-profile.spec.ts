@@ -1,5 +1,6 @@
 import { COUNTRIES } from './countries';
-import { GameProfile, ageOn, isGameProfile, parseDecimal } from './game-profile';
+import { GameProfile, ageOn, isGameProfile } from './game-profile';
+import { parseDecimal } from '../platform/numbers';
 
 const today = new Date(2026, 11, 26);
 const valid: GameProfile = {

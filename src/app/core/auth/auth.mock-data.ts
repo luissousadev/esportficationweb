@@ -1,3 +1,4 @@
+import { Goals, NO_GOALS } from '../goals/goals';
 import { User } from './auth.models';
 
 export const DEMO_USER_ID = 'demo';
@@ -10,6 +11,6 @@ export const DEMO_USER: User = {
 };
 
 /** Goal of the fictional backlog scenario: 2 of 3 runs. */
-export const DEMO_WEEKLY_TARGET = 3;
+export const DEMO_GOALS: Goals = { ...NO_GOALS, week: { unit: 'runs', target: 3 } };
 
 export const MOCK_DELAY_MS = 500;

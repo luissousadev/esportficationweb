@@ -87,7 +87,7 @@ On the first access, the login button and `/sign-up` open three questions, one p
 
 `/run` explains why the location is needed, asks for permission after a tap, shows where the user is, and records time, distance, pace, and route.
 
-- Tapping "Finalizar" pauses the run at once (clock, distance, and route), before the confirmation, because the user has already stopped. Canceling keeps it paused until "Retomar".
+- Tapping "Finalizar" pauses the run at once (clock, distance, and route), before the confirmation, because the user has already stopped. "Continuar" closes the confirmation and resumes at once, from the same point, even if the run was already paused.
 - Pauses do not count. The capture stops on pause, at the end, and when the permission is revoked.
 - Weak readings (worse than 35 m), noise, and impossible jumps do not become distance. After 30 seconds without a good reading, the stretch is left out of the distance and the pace, and the run says so. These limits (`core/tracking/run-session.ts`) are provisional until US12.
 - A run without measured distance is saved as not completed, with no distance.
@@ -96,6 +96,18 @@ On the first access, the login button and `/sign-up` open three questions, one p
 - Routes are personal data. They stay in this browser, are not logged or sent, and can be deleted with the run.
 - The street map is off by default. When the user turns it on, the browser loads tiles from OpenStreetMap, which then knows the region on the screen. Follow its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and choose a provider with a service agreement before a real launch.
 - Browsers only give the location on HTTPS or localhost, and stop it when the screen is locked or the page is in background. The app keeps the screen on when the browser allows it, but does not promise background capture.
+
+### Goals and workouts
+
+Shown in this order: workout, day, week, and month (backlog v1.6, EP07). There is no new gamification: the milestone still depends only on the weekly goal.
+
+- **Period goals** (`core/goals/goals.ts`, `/goals` to follow and `/goal` to edit) are optional and independent, one per period, each measured in runs, km, or minutes. The app never derives one from another. A completed run counts once in the day, week, and month in which it started, with its total distance and time (without pauses), with or without a workout. The percentage only shows 100% when the goal is reached.
+- **Workouts** (`core/workouts`, `/workouts`) have their own goal, in one of three formats: intervals (1 to 50 repetitions of 100 m to 42 km, with 0 to 10 min of rest), time (1 to 600 min, and the app measures the distance), or distance (0.1 to 100 km). The form has no suggested values: repetitions, km, and rest (minutes and seconds, 0 for none) are typed and required. Workouts can be created, edited, duplicated, and deleted. The date is optional and uses the device date, not the demo one. Each run keeps its own copy of the workout.
+- `/run?workout=<id>` runs a workout, and `/run` is a free run. `core/workouts/workout-progress.ts` moves through the steps: an interval ends by GPS distance (the moment is estimated between two readings), then the rest counts down by itself and can be skipped. There is no rest after the last interval. The phone vibrates on each change, where it is supported.
+- Pausing and "Finalizar" also stop the workout and the rest. A page closed during a workout brings it back paused, in the same step.
+- The rest counts in the totals of the run, but not in the time, distance, or pace of the intervals.
+- Reaching the goal does not end the run. The result is the one at that moment, and the rest of the run only counts in its totals. Finishing before saves "Meta não atingida" with what was done, such as "7 de 10 tiros". This is separate from the status of the run.
+- All limits are provisional.
 
 ### Demo scenarios
 

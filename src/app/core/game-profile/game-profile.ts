@@ -1,3 +1,4 @@
+import { isWithin } from '../platform/numbers';
 import { isCountry } from './countries';
 
 /** "Prefiro não informar" is a valid answer. */
@@ -45,16 +46,6 @@ export function ageOn(birthDate: string, today: Date): number | null {
   const hadBirthday =
     today.getMonth() > month - 1 || (today.getMonth() === month - 1 && today.getDate() >= day);
   return today.getFullYear() - year - (hadBirthday ? 0 : 1);
-}
-
-/** Accepts a decimal comma or point. Returns null when the text is not a number. */
-export function parseDecimal(text: string): number | null {
-  const normalized = text.trim().replace(',', '.');
-  return /^\d+(\.\d+)?$/.test(normalized) ? Number(normalized) : null;
-}
-
-export function isWithin(value: number | null, limit: { min: number; max: number }): boolean {
-  return value !== null && value >= limit.min && value <= limit.max;
 }
 
 export function isGender(value: unknown): value is Gender {

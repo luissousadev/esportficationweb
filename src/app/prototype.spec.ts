@@ -10,14 +10,16 @@ import { ProfileService, RunnerProfile } from './core/profile/profile.service';
 import { DEMO_SCENARIO, DemoScenario } from './core/runs/demo-scenario';
 import { DEMO_RUNS } from './core/runs/run.fixtures';
 import { RunRepository } from './core/runs/run.repository';
+import { localDate } from './core/platform/dates';
 import { RunStore } from './core/runs/run.store';
+import { WorkoutService } from './core/workouts/workout.service';
 
 const PROFILE: RunnerProfile = {
   displayName: '',
   comfortDistance: '5-to-10',
   weeklyFrequency: 3,
   objective: 'pace',
-  weeklyTarget: 3,
+  goals: { day: null, week: { unit: 'runs', target: 3 }, month: null },
   showAchievements: true,
 };
 
@@ -61,6 +63,14 @@ describe('Prototype flow', () => {
     );
     expect(target, label).toBeTruthy();
     target?.click();
+    await harness.fixture.whenStable();
+  }
+
+  async function set(id: string, value: string): Promise<void> {
+    const field = root().querySelector<HTMLInputElement | HTMLSelectElement>(`#${id}`)!;
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+    field.dispatchEvent(new Event('change'));
     await harness.fixture.whenStable();
   }
 
@@ -221,10 +231,11 @@ describe('Prototype flow', () => {
   it('should never change the weekly goal when the questions are answered again', async () => {
     await start();
     const profiles = TestBed.inject(ProfileService);
-    profiles.save({ ...PROFILE, weeklyTarget: 5 });
+    const goals = { ...PROFILE.goals, week: { unit: 'runs', target: 5 } as const };
+    profiles.save({ ...PROFILE, goals });
     profiles.answers.update((answers) => ({ ...answers, weeklyFrequency: 1 }));
     profiles.finishOnboarding();
-    expect(profiles.profile()).toMatchObject({ weeklyFrequency: 1, weeklyTarget: 5 });
+    expect(profiles.profile()).toMatchObject({ weeklyFrequency: 1, goals });
   });
 
   it('should not pass unfinished answers to another account', async () => {
@@ -244,20 +255,116 @@ describe('Prototype flow', () => {
     const profiles = TestBed.inject(ProfileService);
     profiles.answers.set({ comfortDistance: 'up-to-5', weeklyFrequency: 2, objective: 'distance' });
     profiles.finishOnboarding();
-    expect(profiles.profile()?.weeklyTarget).toBeNull();
+    expect(profiles.profile()?.goals).toEqual({ day: null, week: null, month: null });
 
     await open('/home');
     expect(text()).toContain('Correr mais longe');
-    await click('Definir minha meta');
-    await click('Salvar meta');
-    expect(text()).toContain('Escolha quantas corridas');
-    const select = root().querySelector('select')!;
-    select.selectedIndex = 2;
-    select.dispatchEvent(new Event('change'));
-    await click('Salvar meta');
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/home'));
-    await harness.fixture.whenStable();
+    await click('Definir minhas metas');
+    await set('week-unit', 'runs');
+    await set('week-target', '15');
+    await click('Salvar metas');
+    expect(text()).toContain('Digite um valor de 1 corrida a 14 corridas.');
+    await set('week-target', '2');
+    await set('day-unit', 'km');
+    await set('day-target', '2,5');
+    await click('Salvar metas');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/goals'));
+    await open('/home');
+    expect(text()).toContain('0/2,5');
+    expect(text()).toContain('Faltam 2,5 km.');
     expect(text()).toContain('0/2');
+    expect(text()).not.toContain('Mês');
+  });
+
+  it('should keep the weekly goal of a profile saved before the other periods', async () => {
+    const { goals, ...older } = PROFILE;
+    localStorage.setItem(
+      'sportfication.profile.v2.demo',
+      JSON.stringify({ ...older, weeklyTarget: goals.week!.target }),
+    );
+    await start('default', true);
+    expect(TestBed.inject(ProfileService).profile()).toEqual(PROFILE);
+  });
+
+  it('should follow the day, week, and month goals with the same runs', async () => {
+    await start('goal-reached');
+    TestBed.inject(ProfileService).save({
+      ...PROFILE,
+      goals: {
+        day: { unit: 'minutes', target: 30 },
+        week: { unit: 'runs', target: 3 },
+        month: { unit: 'km', target: 50 },
+      },
+    });
+    await open('/goals');
+    expect(text()).toContain('23/30');
+    expect(text()).toContain('Faltam 7 min.');
+    expect(text()).toContain('3/3');
+    expect(text()).toContain('17/50');
+    expect(text()).toContain('Faltam 33 km.');
+    expect(text()).toContain('dezembro de 2026');
+  });
+
+  it('should create, edit, duplicate, and delete a workout', async () => {
+    await start();
+    const workouts = TestBed.inject(WorkoutService).workouts;
+    await open('/workouts');
+    expect(text()).toContain('Nenhum treino ainda');
+    await click('Criar treino');
+    for (const id of ['repetitions', 'repetition-km', 'rest-minutes', 'rest-seconds']) {
+      expect(root().querySelector<HTMLInputElement>(`#${id}`)!.value).toBe('');
+    }
+    expect(text()).not.toContain('Digite quantos tiros');
+    await click('Salvar');
+    expect(text()).toContain('Digite quantos tiros, de 1 a 50.');
+    expect(text()).toContain('Digite os km por tiro, de 0,1 a 42.');
+    expect(text()).toContain('Digite o descanso, de 0 a 10 minutos.');
+    expect(workouts()).toHaveLength(0);
+
+    await set('repetitions', '5');
+    await set('repetition-km', '0,4');
+    await set('rest-minutes', '10');
+    await set('rest-seconds', '1');
+    expect(text()).toContain('Digite o descanso, de 0 a 10 minutos.');
+    await set('rest-minutes', '0');
+    await set('rest-seconds', '');
+    expect(text()).toContain('5 x 400 m = 2 km, sem descanso');
+    await set('rest-minutes', '1');
+    await set('rest-seconds', '20');
+    expect(text()).toContain('5 x 400 m = 2 km, descanso de 1 min 20 s');
+    expect(text()).not.toContain('Digite o descanso');
+    await click('Salvar');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/workouts'));
+    expect(workouts()[0]).toMatchObject({ date: localDate(new Date()), plan: { restSeconds: 80 } });
+
+    await open('/home');
+    expect(text()).toContain('Treino de hoje: 5 x 400 m');
+    await open('/workouts');
+    await click('Editar');
+    expect(root().querySelector<HTMLInputElement>('#rest-seconds')!.value).toBe('20');
+    await set('name', 'Pista');
+    await click('Salvar');
+    await start();
+    await open('/workouts');
+    expect(text()).toContain('Pista');
+    expect(TestBed.inject(WorkoutService).workouts()).toHaveLength(1);
+
+    await click('Editar');
+    await click('Duplicar');
+    expect(root().querySelector<HTMLInputElement>('#repetition-km')!.value).toBe('0,4');
+    root().querySelectorAll<HTMLInputElement>('input[type=radio]')[1].click();
+    await harness.fixture.whenStable();
+    await set('minutes', '30');
+    await click('Salvar e começar');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/^\/run\?workout=/));
+    expect(TestBed.inject(WorkoutService).workouts()).toHaveLength(2);
+
+    const id = TestBed.inject(WorkoutService).workouts()[0].id;
+    await open(`/workouts/${id}`);
+    await click('Excluir treino');
+    await click('Excluir');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/workouts'));
+    expect(TestBed.inject(WorkoutService).workouts()).toHaveLength(1);
   });
 
   it('should ask again on the next login when the questions were not finished', async () => {
@@ -384,7 +491,7 @@ describe('Prototype flow', () => {
     await click('Voltar');
     await open('/goal');
     expect(type().value).toBe('Lê');
-    await click('Salvar meta');
+    await click('Salvar metas');
 
     await start();
     await open('/profile');

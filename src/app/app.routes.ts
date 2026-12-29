@@ -81,8 +81,31 @@ export const routes: Routes = [
           import('./pages/authenticated/game-profile/game-profile').then((m) => m.GameProfilePage),
       },
       {
+        path: 'goals',
+        title: 'Metas e treinos | Sportfication',
+        loadComponent: () => import('./pages/authenticated/goals/goals').then((m) => m.GoalsPage),
+      },
+      {
+        path: 'workouts',
+        title: 'Meus treinos | Sportfication',
+        loadComponent: () =>
+          import('./pages/authenticated/workouts/workouts').then((m) => m.WorkoutsPage),
+      },
+      {
+        path: 'workouts/new',
+        title: 'Criar treino | Sportfication',
+        loadComponent: () =>
+          import('./pages/authenticated/workout-form/workout-form').then((m) => m.WorkoutFormPage),
+      },
+      {
+        path: 'workouts/:id',
+        title: 'Editar treino | Sportfication',
+        loadComponent: () =>
+          import('./pages/authenticated/workout-form/workout-form').then((m) => m.WorkoutFormPage),
+      },
+      {
         path: 'goal',
-        title: 'Minha meta | Sportfication',
+        title: 'Minhas metas | Sportfication',
         canActivate: [profileGuard],
         loadComponent: () => import('./pages/authenticated/goal/goal').then((m) => m.GoalPage),
       },

@@ -2,17 +2,20 @@ import { DOCUMENT, Injectable, computed, effect, inject, signal, untracked } fro
 import { AuthService } from '../auth/auth.service';
 import { readStored, removeStored, writeStored } from '../platform/storage';
 import { RunStore } from '../runs/run.store';
+import { Workout } from '../workouts/workout';
 import { LocationError, LocationProvider } from './location.provider';
 import {
   Fix,
   MAX_ACCURACY_M,
   RunSession,
   addFix,
+  advanceSession,
   elapsedMs,
   finishSession,
   pauseSession,
   restoreSession,
   resumeSession,
+  skipSessionRest,
   startSession,
   toRun,
 } from './run-session';
@@ -97,11 +100,11 @@ export class RunTracker {
     if (this.current()?.status !== 'running') this.stopLocating();
   }
 
-  start(): void {
+  start(workout: Workout | null = null): void {
     if (this.current() || !this.watching()) return;
     const now = Date.now();
     const fix = this.lastFix();
-    const session = startSession(crypto.randomUUID(), now);
+    const session = startSession(crypto.randomUUID(), now, workout);
     const isRecent = now - this.lastFixAt < SIGNAL_LOST_MS;
     this.update(fix && isRecent ? addFix(session, fix, now) : session);
     void this.keepScreenOn();
@@ -119,6 +122,10 @@ export class RunTracker {
     if (!this.watching()) return;
     this.change((session, now) => resumeSession(session, now));
     void this.keepScreenOn();
+  }
+
+  skipRest(): void {
+    this.change((session, now) => skipSessionRest(session, now));
   }
 
   /** Saves the run once, even with repeated clicks. Returns its id, or null if it was not saved. */
@@ -150,7 +157,7 @@ export class RunTracker {
     this.error.set(null);
     const session = this.current();
     if (session?.status !== 'running') return;
-    this.current.set(addFix(session, fix, this.lastFixAt));
+    this.follow(addFix(session, fix, this.lastFixAt));
   }
 
   private onError(error: LocationError): void {
@@ -164,9 +171,20 @@ export class RunTracker {
   private tick(): void {
     this.now.set(Date.now());
     const session = this.current();
-    if (session?.status === 'running' && this.now() - session.savedAt >= SAVE_INTERVAL_MS) {
-      this.persist();
-    }
+    if (session?.status !== 'running') return;
+    this.follow(advanceSession(session, this.now()));
+    if (this.now() - session.savedAt >= SAVE_INTERVAL_MS) this.persist();
+  }
+
+  /** Keeps the new state and vibrates when the workout changes step, where it is supported. */
+  private follow(session: RunSession): void {
+    const before = this.current()?.workout;
+    this.current.set(session);
+    const after = session.workout;
+    if (!after || !before) return;
+    if (after.phase === before.phase && after.laps.length === before.laps.length) return;
+    this.persist();
+    navigator.vibrate?.(after.phase === 'done' ? [300, 150, 300, 150, 300] : [300, 150, 300]);
   }
 
   private change(action: (session: RunSession, now: number) => RunSession): void {

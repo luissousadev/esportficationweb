@@ -1,4 +1,15 @@
+import { localDate } from '../platform/dates';
 import { RoutePoint, Run } from '../runs/run.models';
+import {
+  Mark,
+  WorkoutProgress,
+  advanceWorkout,
+  isWorkoutProgress,
+  skipRest,
+  startWorkout,
+  toResult,
+} from '../workouts/workout-progress';
+import { Workout } from '../workouts/workout';
 
 /*
  * PROVISIONAL LIMITS, to be calibrated on real devices (US12):
@@ -36,9 +47,11 @@ export interface RunSession {
   /** A pause or a GPS gap starts a new segment, so no line is drawn over it. */
   segments: RoutePoint[][];
   savedAt: number;
+  /** Null in a free run. */
+  workout: WorkoutProgress | null;
 }
 
-export function startSession(id: string, now: number): RunSession {
+export function startSession(id: string, now: number, workout: Workout | null = null): RunSession {
   return {
     id,
     startedAt: localIso(new Date(now)),
@@ -51,13 +64,14 @@ export function startSession(id: string, now: number): RunSession {
     anchor: null,
     segments: [],
     savedAt: now,
+    workout: workout && startWorkout(workout),
   };
 }
 
 export function pauseSession(session: RunSession, now: number): RunSession {
   if (session.status !== 'running') return session;
   return {
-    ...session,
+    ...advanceSession(session, now),
     status: 'paused',
     activeMs: elapsedMs(session, now),
     gapMs: session.gapMs + gapUntil(session, now),
@@ -76,8 +90,22 @@ export function finishSession(session: RunSession, now: number): RunSession {
   return { ...pauseSession(session, now), status: 'finished' };
 }
 
+/** Moves the workout by time: rests and time goals end without a GPS reading. */
+export function advanceSession(session: RunSession, now: number, previous?: Mark): RunSession {
+  if (session.status !== 'running' || !session.workout) return session;
+  const workout = advanceWorkout(session.workout, markAt(session, now), previous);
+  return workout === session.workout ? session : { ...session, workout };
+}
+
+export function skipSessionRest(session: RunSession, now: number): RunSession {
+  if (session.status !== 'running' || !session.workout) return session;
+  return { ...session, workout: skipRest(session.workout, markAt(session, now)) };
+}
+
 /** Adds a GPS reading. Weak readings, noise, and impossible jumps never become distance. */
-export function addFix(session: RunSession, fix: Fix, now: number): RunSession {
+export function addFix(before: RunSession, fix: Fix, now: number): RunSession {
+  // What ended by time did so before this step.
+  const session = advanceSession(before, now);
   if (session.status !== 'running' || fix.accuracyM > MAX_ACCURACY_M) return session;
   const gap = gapUntil(session, now);
   const next = { ...session, lastFixAt: now, gapMs: session.gapMs + gap };
@@ -89,12 +117,13 @@ export function addFix(session: RunSession, fix: Fix, now: number): RunSession {
   const step = distanceM(anchor.point, point);
   if (step < Math.max(MIN_STEP_M, fix.accuracyM / 2)) return next;
   if (step / ((now - anchor.at) / 1000) > MAX_SPEED_MPS) return next;
-  return {
+  const moved = {
     ...next,
     anchor: { point, at: now },
     distanceM: session.distanceM + step,
     segments: [...session.segments.slice(0, -1), [...session.segments.at(-1)!, point]],
   };
+  return advanceSession(moved, now, markAt(session, anchor.at));
 }
 
 export function elapsedMs(session: RunSession, now: number): number {
@@ -114,6 +143,7 @@ export function toRun(session: RunSession): Run {
     source: 'gps',
     gapSeconds: Math.round(session.gapMs / 1000),
     route: session.segments.filter((segment) => segment.length > 1),
+    ...(session.workout && { workout: toResult(session.workout, measured) }),
   };
 }
 
@@ -126,7 +156,10 @@ export function restoreSession(value: unknown): RunSession | null {
     ['running', 'paused', 'finished'].includes(session.status) &&
     [session.activeMs, session.distanceM, session.gapMs, session.savedAt].every(Number.isFinite) &&
     Array.isArray(session.segments);
-  return isValid ? pauseSession(session, session.savedAt) : null;
+  if (!isValid) return null;
+  // Runs saved before the workouts existed have none.
+  const workout = isWorkoutProgress(session.workout) ? session.workout : null;
+  return pauseSession({ ...session, workout }, session.savedAt);
 }
 
 /** Great-circle distance in meters. */
@@ -136,6 +169,10 @@ export function distanceM([lat1, lng1]: RoutePoint, [lat2, lng2]: RoutePoint): n
     Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
     Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lng2 - lng1) * rad) / 2) ** 2;
   return 2 * 6_371_000 * Math.asin(Math.sqrt(a));
+}
+
+function markAt(session: RunSession, now: number): Mark {
+  return { ms: elapsedMs(session, now), distanceM: session.distanceM };
 }
 
 function gapUntil(session: RunSession, now: number): number {
@@ -150,8 +187,5 @@ function round(degrees: number): number {
 
 function localIso(date: Date): string {
   const two = (value: number) => String(value).padStart(2, '0');
-  return (
-    `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}` +
-    `T${two(date.getHours())}:${two(date.getMinutes())}:${two(date.getSeconds())}`
-  );
+  return `${localDate(date)}T${two(date.getHours())}:${two(date.getMinutes())}:${two(date.getSeconds())}`;
 }

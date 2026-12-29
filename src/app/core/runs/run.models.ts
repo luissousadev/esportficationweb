@@ -1,3 +1,5 @@
+import { WorkoutResult } from '../workouts/workout-progress';
+
 export type RunStatus = 'completed' | 'incomplete';
 
 /** Latitude and longitude. */
@@ -16,4 +18,6 @@ export interface Run {
   gapSeconds?: number;
   /** Personal data: it stays in this browser. */
   route?: RoutePoint[][];
+  /** Absent in a free run. */
+  workout?: WorkoutResult;
 }
