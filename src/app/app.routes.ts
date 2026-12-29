@@ -104,6 +104,12 @@ export const routes: Routes = [
           import('./pages/authenticated/workout-form/workout-form').then((m) => m.WorkoutFormPage),
       },
       {
+        path: 'workouts/:id/pace',
+        title: 'Ritmo do treino | Sportfication',
+        loadComponent: () =>
+          import('./pages/authenticated/workout-pace/workout-pace').then((m) => m.WorkoutPacePage),
+      },
+      {
         path: 'goal',
         title: 'Minhas metas | Sportfication',
         canActivate: [profileGuard],

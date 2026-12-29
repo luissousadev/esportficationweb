@@ -4,6 +4,7 @@ import { readStored, removeStored, writeStored } from '../platform/storage';
 import { RunStore } from '../runs/run.store';
 import { Workout } from '../workouts/workout';
 import { LocationError, LocationProvider } from './location.provider';
+import { readPaces } from './pace-readings';
 import {
   Fix,
   MAX_ACCURACY_M,
@@ -57,6 +58,11 @@ export class RunTracker {
     return session ? Math.floor(elapsedMs(session, this.now()) / 1000) : 0;
   });
   readonly distanceKm = computed(() => (this.current()?.distanceM ?? 0) / 1000);
+  /** Null in a free run, which only shows the average pace. */
+  readonly paces = computed(() => {
+    const session = this.current();
+    return session?.workout ? readPaces(session, session.workout, this.now()) : null;
+  });
   readonly gpsSignal = computed<'searching' | 'lost' | 'weak' | 'good'>(() => {
     const fix = this.lastFix();
     if (!fix) return 'searching';

@@ -1,4 +1,8 @@
+import { PaceState } from '../workouts/pace';
 import { WorkoutResult } from '../workouts/workout-progress';
+
+/** Instant pace against the target on each step of the route. `none` is a rest or no reading. */
+export type PaceZone = PaceState | 'none';
 
 export type RunStatus = 'completed' | 'incomplete';
 
@@ -18,6 +22,8 @@ export interface Run {
   gapSeconds?: number;
   /** Personal data: it stays in this browser. */
   route?: RoutePoint[][];
+  /** One per route point, only when the workout has a pace. */
+  routeZones?: PaceZone[][];
   /** Absent in a free run. */
   workout?: WorkoutResult;
 }

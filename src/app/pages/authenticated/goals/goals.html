@@ -14,9 +14,16 @@
             <a class="button secondary" [routerLink]="['/history', run.id]">Ver resultado</a>
           } @else {
             <p class="muted">{{ planDetails(item.workout.plan) }}</p>
-            <a class="button" routerLink="/run" [queryParams]="{ workout: item.workout.id }">
-              Começar treino
-            </a>
+            <p class="muted">{{ paceSummary(item.workout) }}.</p>
+            @if (needsPaceReview(item.workout)) {
+              <a class="button" [routerLink]="['/workouts', item.workout.id, 'pace']"
+                >Revisar ritmo</a
+              >
+            } @else {
+              <a class="button" routerLink="/run" [queryParams]="{ workout: item.workout.id }">
+                Começar treino
+              </a>
+            }
           }
         </div>
       } @empty {

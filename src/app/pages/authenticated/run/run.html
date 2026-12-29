@@ -59,6 +59,12 @@
           @if (step.note) {
             <p class="muted">{{ step.note }}</p>
           }
+          @if (target(); as target) {
+            <p>
+              {{ session.workout?.phase === 'rest' ? 'Alvo do próximo tiro' : 'Alvo' }}:
+              {{ formatPace(target) }} min/km
+            </p>
+          }
           @if (session.workout?.phase === 'rest' && session.status === 'running') {
             <button class="button secondary" type="button" (click)="tracker.skipRest()">
               Pular descanso
@@ -85,8 +91,15 @@
           <dd>{{ tracker.distanceKm() | number: '1.2-2' }} km</dd>
         </div>
         <div>
-          <dt>Ritmo médio</dt>
-          <dd>{{ tracker.distanceKm() < 0.05 ? '–' : (measured() | pace) }}</dd>
+          @if (tracker.paces(); as paces) {
+            <dt>Ritmo total</dt>
+            <dd>
+              {{ paces.total.actual === null ? '–' : formatPace(paces.total.actual) + ' min/km' }}
+            </dd>
+          } @else {
+            <dt>Ritmo médio</dt>
+            <dd>{{ tracker.distanceKm() < 0.05 ? '–' : (measured() | pace) }}</dd>
+          }
         </div>
       </dl>
       @if (session.status === 'running') {
@@ -152,8 +165,15 @@
 
     @if (session.segments.length || position()) {
       <section class="card" aria-labelledby="route-title">
-        <h2 id="route-title">Percurso</h2>
-        <app-route-map [segments]="session.segments" [position]="position()" />
+        <h2 id="route-title">{{ session.workout ? 'Ritmo e percurso' : 'Percurso' }}</h2>
+        @if (tracker.paces(); as paces) {
+          <app-pace-readings [readings]="[paces.instant, paces.lap, paces.total]" />
+        }
+        <app-route-map
+          [segments]="session.segments"
+          [zones]="session.zones"
+          [position]="position()"
+        />
       </section>
     }
 
@@ -197,7 +217,7 @@
     <button
       class="button start"
       type="button"
-      [disabled]="!tracker.fix()"
+      [disabled]="!tracker.fix() || needsReview()"
       (click)="tracker.start(chosen())"
     >
       {{ chosen() ? 'Iniciar treino' : 'Iniciar corrida' }}
@@ -231,6 +251,11 @@
       @if (chosen(); as workout) {
         <h2 id="choice-title">Treino: {{ workoutName(workout) }}</h2>
         <p>{{ planDetails(workout.plan) }}</p>
+        <p>{{ paceSummary(workout) }}.</p>
+        @if (needsPaceReview(workout)) {
+          <p role="alert">O treino mudou. Reveja os ritmos para poder começar.</p>
+          <a class="button" [routerLink]="['/workouts', workout.id, 'pace']">Revisar ritmo</a>
+        }
         <a class="button secondary" routerLink="/workouts">Trocar treino</a>
       } @else {
         <h2 id="choice-title">Corrida livre</h2>

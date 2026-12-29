@@ -1,15 +1,19 @@
 import { Workout, formatMeters, isWorkout } from './workout';
 
-/** A finished interval, or the finished goal of the other formats. */
+/** A finished lap: an interval, a stretch, a km, or the whole goal of the workout. */
 export interface Lap {
   distanceM: number;
   seconds: number;
+  /** Part of the time without GPS, whose distance is unknown. It is left out of the pace. */
+  gapSeconds?: number;
 }
 
 /** Active time and distance of the run, which stop during pauses. */
 export interface Mark {
   ms: number;
   distanceM: number;
+  /** Part of the time without GPS. */
+  gapMs?: number;
 }
 
 /** Where the runner is in the workout. It is saved with the open run. */
@@ -18,7 +22,11 @@ export interface WorkoutProgress {
   workout: Workout;
   phase: 'work' | 'rest' | 'done';
   phaseStart: Mark;
+  /** Finished intervals, or the finished goal of the other formats. */
   laps: Lap[];
+  /** Pace laps of the time and distance formats: stretches or km. */
+  splits?: Lap[];
+  splitStart?: Mark;
 }
 
 /** Result saved with the run. It is separate from the status of the run. */
@@ -26,10 +34,22 @@ export interface WorkoutResult {
   workout: Workout;
   reached: boolean;
   laps: Lap[];
+  /** Every lap with its pace, including the one that was open at the end. */
+  paceLaps?: Lap[];
 }
 
+const KM_M = 1000;
+
 export function startWorkout(workout: Workout): WorkoutProgress {
-  return { workout, phase: 'work', phaseStart: { ms: 0, distanceM: 0 }, laps: [] };
+  const start: Mark = { ms: 0, distanceM: 0, gapMs: 0 };
+  const hasSplits = workout.plan.kind !== 'intervals';
+  return {
+    workout,
+    phase: 'work',
+    phaseStart: start,
+    laps: [],
+    ...(hasSplits && { splits: [], splitStart: start }),
+  };
 }
 
 /**
@@ -57,24 +77,64 @@ function nextStep(progress: WorkoutProgress, now: Mark, previous: Mark): Workout
   if (phase === 'rest') {
     const end = phaseStart.ms + (plan.kind === 'intervals' ? plan.restSeconds * 1000 : 0);
     if (now.ms < end) return null;
-    return { ...progress, phase: 'work', phaseStart: { ms: end, distanceM: now.distanceM } };
+    return { ...progress, phase: 'work', phaseStart: { ...now, ms: end } };
   }
 
-  if (plan.kind === 'time') {
-    const seconds = plan.minutes * 60;
-    if (now.ms - phaseStart.ms < seconds * 1000) return null;
-    const lap = { distanceM: now.distanceM - phaseStart.distanceM, seconds };
-    return { ...progress, phase: 'done', laps: [lap] };
-  }
+  const goal =
+    plan.kind === 'time'
+      ? reachedTime(phaseStart, plan.minutes * 60, now)
+      : reachedDistance(phaseStart, plan.distanceM, now, previous);
 
-  const goalAt = phaseStart.distanceM + plan.distanceM;
-  if (now.distanceM < goalAt) return null;
-  const end: Mark = { ms: crossedAt(goalAt, previous, now, phaseStart.ms), distanceM: goalAt };
-  const lap = { distanceM: plan.distanceM, seconds: (end.ms - phaseStart.ms) / 1000 };
-  const done = [...laps, lap];
-  const isLast = plan.kind === 'distance' || done.length >= plan.repetitions;
+  const split = nextSplit(progress, now, previous);
+  if (split && (!goal || split.distanceM < goal.distanceM || split.ms < goal.ms)) {
+    return closeSplit(progress, split);
+  }
+  if (!goal) return null;
+
+  const closed = closeSplit(progress, goal);
+  const done = [...laps, lapBetween(phaseStart, goal)];
+  const isLast = plan.kind !== 'intervals' || done.length >= plan.repetitions;
   const phaseAfter = isLast ? 'done' : plan.restSeconds ? 'rest' : 'work';
-  return { ...progress, phase: phaseAfter, phaseStart: end, laps: done };
+  return { ...closed, phase: phaseAfter, phaseStart: goal, laps: done };
+}
+
+/** End of the open pace lap: the stretch, or each km when there are none. */
+function nextSplit(progress: WorkoutProgress, now: Mark, previous: Mark): Mark | null {
+  const { splits, splitStart } = progress;
+  const { pace, plan } = progress.workout;
+  if (!splits || !splitStart) return null;
+  if (pace?.kind !== 'varied') return reachedDistance(splitStart, KM_M, now, previous);
+  const size = pace.parts[splits.length]?.size;
+  if (!size) return null;
+  return plan.kind === 'time'
+    ? reachedTime(splitStart, size, now)
+    : reachedDistance(splitStart, size, now, previous);
+}
+
+function closeSplit(progress: WorkoutProgress, end: Mark): WorkoutProgress {
+  const { splits, splitStart } = progress;
+  if (!splits || !splitStart || end.ms <= splitStart.ms) return progress;
+  return { ...progress, splits: [...splits, lapBetween(splitStart, end)], splitStart: end };
+}
+
+function reachedTime(start: Mark, seconds: number, now: Mark): Mark | null {
+  const end = start.ms + seconds * 1000;
+  return now.ms < end ? null : { ...now, ms: end };
+}
+
+function reachedDistance(start: Mark, meters: number, now: Mark, previous: Mark): Mark | null {
+  const end = start.distanceM + meters;
+  if (now.distanceM < end) return null;
+  return { ...now, distanceM: end, ms: crossedAt(end, previous, now, start.ms) };
+}
+
+export function lapBetween(start: Mark, end: Mark): Lap {
+  const gapSeconds = ((end.gapMs ?? 0) - (start.gapMs ?? 0)) / 1000;
+  return {
+    distanceM: end.distanceM - start.distanceM,
+    seconds: (end.ms - start.ms) / 1000,
+    ...(gapSeconds > 0 && { gapSeconds }),
+  };
 }
 
 function crossedAt(distanceM: number, previous: Mark, now: Mark, notBefore: number): number {
@@ -88,10 +148,36 @@ export function skipRest(progress: WorkoutProgress, now: Mark): WorkoutProgress 
   return progress.phase === 'rest' ? { ...progress, phase: 'work', phaseStart: now } : progress;
 }
 
+/** Position of the open lap, which is also the position of its target. */
+export function currentLap({ splits, laps }: WorkoutProgress): number {
+  return (splits ?? laps).length;
+}
+
+/**
+ * Pace laps so far. `now` adds the open one, which ends at the goal, never during a rest.
+ * In intervals each interval is a lap, so the rest is always left out.
+ */
+export function paceLaps(progress: WorkoutProgress, now: Mark | null): Lap[] {
+  const { laps, phase, phaseStart, splits, splitStart } = progress;
+  const closed = splits ?? laps;
+  const start = splitStart ?? phaseStart;
+  if (!now || phase !== 'work' || now.ms <= start.ms) return closed;
+  return [...closed, lapBetween(start, now)];
+}
+
 /** Without a measured distance the goal is never reached. */
-export function toResult(progress: WorkoutProgress, measured: boolean): WorkoutResult {
+export function toResult(
+  progress: WorkoutProgress,
+  measured: boolean,
+  end: Mark | null = null,
+): WorkoutResult {
   const { workout, laps } = progress;
-  return { workout, laps, reached: measured && progress.phase === 'done' };
+  return {
+    workout,
+    laps,
+    reached: measured && progress.phase === 'done',
+    paceLaps: paceLaps(progress, end),
+  };
 }
 
 /** What was done against the goal, such as "7 de 10 tiros" or "3,2 km de 5 km". */

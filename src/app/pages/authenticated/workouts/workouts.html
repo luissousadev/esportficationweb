@@ -17,17 +17,25 @@
         <li class="card">
           <h2>{{ workoutName(workout) }}</h2>
           <p>{{ planDetails(workout.plan) }}</p>
+          <p>
+            {{ paceSummary(workout) }}.
+            <a [routerLink]="['/workouts', workout.id, 'pace']">Editar ritmo</a>
+          </p>
           @if (workout.date) {
             <p class="muted">Previsto para {{ workout.date | date: 'EEE, dd/MM' }}</p>
           }
           <div class="actions">
-            <a
-              class="button"
-              routerLink="/run"
-              [queryParams]="{ workout: workout.id }"
-              [attr.aria-label]="'Começar ' + workoutName(workout)"
-              >Começar</a
-            >
+            @if (needsPaceReview(workout)) {
+              <a class="button" [routerLink]="['/workouts', workout.id, 'pace']">Revisar ritmo</a>
+            } @else {
+              <a
+                class="button"
+                routerLink="/run"
+                [queryParams]="{ workout: workout.id }"
+                [attr.aria-label]="'Começar ' + workoutName(workout)"
+                >Começar</a
+              >
+            }
             <a
               class="button secondary"
               [routerLink]="['/workouts', workout.id]"

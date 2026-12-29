@@ -1,4 +1,5 @@
 import { formatNumber, isWithin } from '../platform/numbers';
+import { PacePlan, isPacePlan, paceFits } from './pace';
 
 export type WorkoutPlan =
   | { kind: 'intervals'; repetitions: number; distanceM: number; restSeconds: number }
@@ -15,6 +16,8 @@ export interface Workout {
   /** Planned local date, YYYY-MM-DD, or null. */
   date: string | null;
   plan: WorkoutPlan;
+  /** Absent when no pace is set. */
+  pace?: PacePlan;
 }
 
 /** Provisional limits, to catch typing mistakes. */
@@ -59,7 +62,8 @@ export function isWorkout(value: unknown): value is Workout {
     typeof workout?.id === 'string' &&
     typeof workout.name === 'string' &&
     (workout.date === null || /^\d{4}-\d{2}-\d{2}$/.test(workout.date)) &&
-    isPlan(workout.plan)
+    isPlan(workout.plan) &&
+    (workout.pace === undefined || isPacePlan(workout.pace))
   );
 }
 
@@ -102,6 +106,11 @@ export function planDetails(plan: WorkoutPlan): string {
     case 'distance':
       return `Correr ${formatMeters(plan.distanceM)}. O app mede o tempo.`;
   }
+}
+
+/** The workout changed after its paces were set. It cannot start before a review. */
+export function needsPaceReview({ plan, pace }: Workout): boolean {
+  return !paceFits(plan, pace);
 }
 
 export function workoutName(workout: Workout): string {

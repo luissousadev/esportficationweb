@@ -82,3 +82,7 @@ dd {
 .step.rest .button {
   background: var(--color-surface);
 }
+app-pace-readings {
+  display: block;
+  margin-bottom: 14px;
+}

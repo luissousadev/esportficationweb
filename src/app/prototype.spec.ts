@@ -315,7 +315,7 @@ describe('Prototype flow', () => {
       expect(root().querySelector<HTMLInputElement>(`#${id}`)!.value).toBe('');
     }
     expect(text()).not.toContain('Digite quantos tiros');
-    await click('Salvar');
+    await click('Salvar e escolher ritmo');
     expect(text()).toContain('Digite quantos tiros, de 1 a 50.');
     expect(text()).toContain('Digite os km por tiro, de 0,1 a 42.');
     expect(text()).toContain('Digite o descanso, de 0 a 10 minutos.');
@@ -333,8 +333,12 @@ describe('Prototype flow', () => {
     await set('rest-seconds', '20');
     expect(text()).toContain('5 x 400 m = 2 km, descanso de 1 min 20 s');
     expect(text()).not.toContain('Digite o descanso');
+    await click('Salvar e escolher ritmo');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/\/pace$/));
+    expect(root().querySelector<HTMLInputElement>('input[type=radio]')!.checked).toBe(true);
     await click('Salvar');
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/workouts'));
+    expect(text()).toContain('Sem ritmo estabelecido');
     expect(workouts()[0]).toMatchObject({ date: localDate(new Date()), plan: { restSeconds: 80 } });
 
     await open('/home');
@@ -343,7 +347,7 @@ describe('Prototype flow', () => {
     await click('Editar');
     expect(root().querySelector<HTMLInputElement>('#rest-seconds')!.value).toBe('20');
     await set('name', 'Pista');
-    await click('Salvar');
+    await click('Salvar e escolher ritmo');
     await start();
     await open('/workouts');
     expect(text()).toContain('Pista');
@@ -355,6 +359,8 @@ describe('Prototype flow', () => {
     root().querySelectorAll<HTMLInputElement>('input[type=radio]')[1].click();
     await harness.fixture.whenStable();
     await set('minutes', '30');
+    await click('Salvar e escolher ritmo');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/\/pace$/));
     await click('Salvar e começar');
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/^\/run\?workout=/));
     expect(TestBed.inject(WorkoutService).workouts()).toHaveLength(2);
@@ -365,6 +371,65 @@ describe('Prototype flow', () => {
     await click('Excluir');
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/workouts'));
     expect(TestBed.inject(WorkoutService).workouts()).toHaveLength(1);
+  });
+
+  it('should set, copy, and review the paces of a workout', async () => {
+    await start();
+    const service = TestBed.inject(WorkoutService);
+    const plan = { kind: 'intervals', repetitions: 3, distanceM: 1000, restSeconds: 60 } as const;
+    service.save({ id: 'w', name: '', date: null, plan });
+    const choose = async (index: number) => {
+      root().querySelectorAll<HTMLInputElement>('input[type=radio]')[index].click();
+      await harness.fixture.whenStable();
+    };
+    await open('/workouts/w/pace');
+    await choose(1);
+    expect(root().querySelector<HTMLInputElement>('#steady-minutes')!.value).toBe('');
+    await click('Salvar');
+    expect(text()).toContain('Digite o ritmo por km, de 2:00 a 20:00.');
+    await set('steady-minutes', '5');
+    await set('steady-seconds', '30');
+    await click('Salvar');
+    expect(service.find('w')!.pace).toEqual({ kind: 'steady', target: 330 });
+
+    await open('/workouts/w/pace');
+    await choose(2);
+    await set('pace-0-minutes', '5');
+    await click('Copiar para os próximos');
+    await set('pace-2-seconds', '10');
+    await click('Salvar');
+    const parts = [{ target: 300 }, { target: 300 }, { target: 310 }];
+    expect(service.find('w')!.pace).toEqual({ kind: 'varied', parts });
+
+    // The paces no longer match, so the workout cannot start before a review.
+    service.save({ ...service.find('w')!, plan: { ...plan, repetitions: 4 } });
+    await open('/workouts');
+    expect(text()).toContain('Revisar ritmo');
+    expect(text()).not.toContain('Começar');
+    await click('Revisar ritmo');
+    expect(text()).toContain('O treino mudou');
+    expect(root().querySelector<HTMLInputElement>('#pace-2-seconds')!.value).toBe('10');
+    expect(root().querySelector<HTMLInputElement>('#pace-3-minutes')!.value).toBe('');
+  });
+
+  it('should only save stretches that add up to the workout', async () => {
+    await start();
+    const service = TestBed.inject(WorkoutService);
+    service.save({ id: 'w', name: '', date: null, plan: { kind: 'distance', distanceM: 5000 } });
+    await open('/workouts/w/pace');
+    root().querySelectorAll<HTMLInputElement>('input[type=radio]')[2].click();
+    await harness.fixture.whenStable();
+    for (const index of [0, 1]) await set(`pace-${index}-minutes`, '6');
+    await set('size-0', '2');
+    expect(text()).toContain('Ainda sem trecho: 3 km.');
+    await set('size-1', '3,5');
+    expect(text()).toContain('Passou do total do treino: 500 m.');
+    await click('Salvar');
+    expect(service.find('w')!.pace).toBeUndefined();
+    await set('size-1', '3');
+    expect(text()).toContain('Os trechos fecham o total do treino.');
+    await click('Salvar');
+    expect(service.find('w')!.pace).toMatchObject({ parts: [{ size: 2000 }, { size: 3000 }] });
   });
 
   it('should ask again on the next login when the questions were not finished', async () => {

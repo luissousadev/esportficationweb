@@ -296,13 +296,54 @@ describe('GPS run', () => {
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/^\/history\/.+/));
     await open(TestBed.inject(Router).url);
     expect(text()).toContain('Meta não atingida: 2 de 3 tiros.');
-    expect(root().querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(text()).toContain('Sem ritmo estabelecido');
+    expect(root().querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(root().querySelector('tbody tr:last-child')!.textContent).toContain('Não feito');
 
     // The run counts for the periods, and deleting the workout keeps the result.
     TestBed.inject(WorkoutService).remove('w1');
     await open('/goals');
     expect(text()).toContain('1/3');
     expect(text()).toContain('2 de 3 tiros');
+  });
+
+  it('should compare the three paces with the target, on the run and in the history', async () => {
+    await start();
+    TestBed.inject(WorkoutService).save({
+      id: 'w3',
+      name: '',
+      date: null,
+      plan: { kind: 'intervals', repetitions: 2, distanceM: 100, restSeconds: 30 },
+      pace: { kind: 'varied', parts: [{ target: 360 }, { target: 300 }] },
+    });
+    await open('/run?workout=w3');
+    expect(text()).toContain('Ritmos por tiro');
+    await click('Ativar localização');
+    await move(1);
+    await click('Iniciar treino');
+    expect(text()).toContain('Alvo: 6:00 min/km');
+    await move(7);
+    const readings = () =>
+      [...root().querySelectorAll('app-pace-readings dl > div')].map((element) =>
+        element.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+    expect(readings()).toHaveLength(3);
+    for (const reading of readings()) expect(reading).toMatch(/Alvo 6:00.*No ritmo/);
+    expect(text()).toContain('Mais rápido');
+    await move(3);
+    expect(text()).toContain('Alvo do próximo tiro: 5:00 min/km');
+    expect(readings()[1]).toBe('Volta (tiro) –');
+    await click('Pular descanso');
+    await move(11);
+    await click('Finalizar');
+    await click('Salvar corrida');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toMatch(/^\/history\/.+/));
+    await open(TestBed.inject(Router).url);
+    const rows = [...root().querySelectorAll('tbody tr')].map((row) => row.textContent);
+    expect(rows[0]).toMatch(/Alvo 6:00.*No ritmo/);
+    expect(rows[1]).toMatch(/Alvo 5:00.*mais lento/);
+    await open('/history');
+    expect(text()).toMatch(/Ritmo total\s*[56]:\d\d, alvo 5:30/);
   });
 
   it('should keep the distance of a time workout as it was at the goal', async () => {

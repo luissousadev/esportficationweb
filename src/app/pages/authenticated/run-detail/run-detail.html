@@ -42,32 +42,56 @@
             <strong>{{ result.reached ? 'Meta atingida' : 'Meta não atingida' }}:</strong>
             {{ resultText(result, run) }}.
           </p>
-          @if (result.workout.plan.kind === 'intervals' && result.laps.length) {
+          <p>{{ paceSummary(result.workout) }}.</p>
+          @if (total(); as total) {
+            <p>
+              <strong>Ritmo total: {{ formatPace(total.actual) }} min/km.</strong>
+              @if (total.target !== null) {
+                Alvo {{ formatPace(total.target) }}: {{ comparePace(total.actual, total.target) }}.
+              }
+            </p>
+          }
+          @if (laps().length) {
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Tiro</th>
+                  <th scope="col">{{ lapName() }}</th>
                   <th scope="col">Distância</th>
                   <th scope="col">Tempo</th>
-                  <th scope="col">Ritmo</th>
+                  <th scope="col">Ritmo (min/km)</th>
                 </tr>
               </thead>
               <tbody>
-                @for (lap of result.laps; track $index) {
+                @for (lap of laps(); track $index) {
                   <tr>
                     <th scope="row">{{ $index + 1 }}</th>
-                    <td>{{ formatMeters(lap.distanceM) }}</td>
-                    <td>{{ round(lap.seconds) | clock }}</td>
-                    <td>
-                      {{
-                        { distanceKm: lap.distanceM / 1000, durationSeconds: lap.seconds } | pace
-                      }}
-                    </td>
+                    @if (lap.done; as done) {
+                      <td>{{ formatMeters(done.distanceM) }}</td>
+                      <td>{{ round(done.seconds) | clock }}</td>
+                      <td>
+                        <strong>{{ lap.actual === null ? '–' : formatPace(lap.actual) }}</strong>
+                        @if (lap.target !== null) {
+                          <small>Alvo {{ formatPace(lap.target) }}</small>
+                          @if (lap.actual !== null) {
+                            <small>{{ comparePace(lap.actual, lap.target) }}</small>
+                          }
+                        }
+                      </td>
+                    } @else {
+                      <td colspan="2">Não feito</td>
+                      <td>
+                        @if (lap.target !== null) {
+                          <small>Alvo {{ formatPace(lap.target) }}</small>
+                        }
+                      </td>
+                    }
                   </tr>
                 }
               </tbody>
             </table>
-            <p class="muted">O descanso entra só no total da corrida.</p>
+          }
+          @if (result.workout.plan.kind === 'intervals') {
+            <p class="muted">O descanso entra só no total da corrida, não no ritmo do treino.</p>
           }
         </section>
       }
@@ -80,7 +104,7 @@
       @if (run.route?.length) {
         <section class="card" aria-labelledby="route-title">
           <h2 id="route-title">Percurso</h2>
-          <app-route-map [segments]="run.route ?? []" />
+          <app-route-map [segments]="run.route ?? []" [zones]="run.routeZones" />
         </section>
       }
       <p class="card muted">

@@ -1,0 +1,153 @@
+<div class="page">
+  @if (workout(); as workout) {
+    <app-page-header heading="Ritmo do treino" [backTo]="'/workouts/' + workout.id" />
+    <section class="card">
+      <h2>{{ workoutName(workout) }}</h2>
+      <p>{{ planDetails(workout.plan) }}</p>
+    </section>
+    @if (needsReview()) {
+      <p class="card" role="alert">
+        O treino mudou, e os ritmos não combinam mais com ele. Reveja os valores e salve para poder
+        começar.
+      </p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save(false)" novalidate>
+      <fieldset>
+        <legend>Como vai ser o ritmo?</legend>
+        @for (kind of kinds(); track kind.value) {
+          <label class="option">
+            <input type="radio" formControlName="kind" [value]="kind.value" />
+            <span>
+              {{ kind.label }}
+              <small>{{ kind.note }}</small>
+            </span>
+          </label>
+        }
+      </fieldset>
+
+      @if (form.controls.kind.value === 'steady') {
+        <fieldset class="card">
+          <legend>Ritmo por km</legend>
+          <ng-container
+            [ngTemplateOutlet]="pace"
+            [ngTemplateOutletContext]="{ part: form.controls.steady, id: 'steady' }"
+          />
+        </fieldset>
+      }
+
+      @if (form.controls.kind.value === 'varied') {
+        @for (part of form.controls.parts.controls; track part; let index = $index) {
+          <fieldset class="card">
+            <legend>{{ isIntervals() ? 'Tiro' : 'Trecho' }} {{ index + 1 }}</legend>
+            @if (!isIntervals()) {
+              <div class="field" [formGroup]="part">
+                <label [attr.for]="'size-' + index">
+                  {{ isTime() ? 'Duração (minutos)' : 'Tamanho (km)' }}
+                </label>
+                <input
+                  [id]="'size-' + index"
+                  type="text"
+                  [attr.inputmode]="isTime() ? 'numeric' : 'decimal'"
+                  autocomplete="off"
+                  formControlName="size"
+                  [attr.aria-invalid]="isSizeInvalid(part)"
+                  [attr.aria-describedby]="'size-' + index + '-error'"
+                />
+                <p [id]="'size-' + index + '-error'" class="error">
+                  @if (isSizeInvalid(part)) {
+                    {{
+                      isTime()
+                        ? 'Digite os minutos do trecho, sem vírgula.'
+                        : 'Digite os km do trecho, como 1,5.'
+                    }}
+                  }
+                </p>
+              </div>
+            }
+            <p class="balance">Ritmo por km</p>
+            <ng-container
+              [ngTemplateOutlet]="pace"
+              [ngTemplateOutletContext]="{ part, id: 'pace-' + index }"
+            />
+            <div class="actions">
+              @if (isIntervals() && !$last && part.controls.minutes.value) {
+                <button
+                  class="button secondary"
+                  type="button"
+                  [attr.aria-label]="'Copiar o ritmo do tiro ' + (index + 1) + ' para os próximos'"
+                  (click)="copyToNext(index)"
+                >
+                  Copiar para os próximos
+                </button>
+              }
+              @if (!isIntervals() && form.controls.parts.length > limits.min) {
+                <button
+                  class="button secondary"
+                  type="button"
+                  [attr.aria-label]="'Remover o trecho ' + (index + 1)"
+                  (click)="form.controls.parts.removeAt(index)"
+                >
+                  Remover trecho
+                </button>
+              }
+            </div>
+          </fieldset>
+        }
+        @if (!isIntervals()) {
+          @if (form.controls.parts.length < limits.max) {
+            <button class="button secondary" type="button" (click)="addPart()">
+              Adicionar trecho
+            </button>
+          }
+          <p class="balance" [class.error]="submitted() && balance()" role="status">
+            {{ balance() ?? 'Os trechos fecham o total do treino.' }}
+          </p>
+        }
+      }
+
+      <button class="button" type="button" (click)="save(true)">Salvar e começar</button>
+      <button class="button secondary" type="submit">Salvar</button>
+    </form>
+  } @else {
+    <app-page-header heading="Ritmo do treino" backTo="/workouts" />
+    <section class="card">
+      <h2>Treino não encontrado</h2>
+      <p class="muted">Volte aos seus treinos e escolha outro.</p>
+    </section>
+  }
+</div>
+
+<ng-template #pace let-part="part" let-id="id">
+  <div class="pair" [formGroup]="part">
+    <div class="field">
+      <label [attr.for]="id + '-minutes'">Minutos</label>
+      <input
+        [id]="id + '-minutes'"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        formControlName="minutes"
+        [attr.aria-invalid]="isPaceInvalid(part)"
+        [attr.aria-describedby]="id + '-error'"
+      />
+    </div>
+    <div class="field">
+      <label [attr.for]="id + '-seconds'">Segundos</label>
+      <input
+        [id]="id + '-seconds'"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        formControlName="seconds"
+        [attr.aria-invalid]="isPaceInvalid(part)"
+        [attr.aria-describedby]="id + '-error'"
+      />
+    </div>
+  </div>
+  <p [id]="id + '-error'" class="error">
+    @if (isPaceInvalid(part)) {
+      Digite o ritmo por km, de 2:00 a 20:00. Os segundos vão até 59.
+    }
+  </p>
+</ng-template>

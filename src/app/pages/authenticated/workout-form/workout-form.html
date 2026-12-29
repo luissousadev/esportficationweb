@@ -7,7 +7,7 @@
       <p class="muted">Volte aos seus treinos e escolha outro.</p>
     </section>
   } @else {
-    <form [formGroup]="form" (ngSubmit)="save(false)" novalidate>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
       <fieldset>
         <legend>Formato do treino</legend>
         <div class="kinds">
@@ -160,8 +160,7 @@
         <input id="date" type="date" formControlName="date" />
       </div>
 
-      <button class="button" type="button" (click)="save(true)">Salvar e começar</button>
-      <button class="button secondary" type="submit">Salvar</button>
+      <button class="button" type="submit">Salvar e escolher ritmo</button>
     </form>
 
     @if (editing(); as workout) {

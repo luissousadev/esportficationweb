@@ -4,7 +4,8 @@ import { RouterLink } from '@angular/router';
 import { ProfileService } from '../../../core/profile/profile.service';
 import { periodRange } from '../../../core/progress/progress';
 import { ProgressService } from '../../../core/progress/progress.service';
-import { planDetails, workoutName } from '../../../core/workouts/workout';
+import { paceSummary } from '../../../core/workouts/pace';
+import { needsPaceReview, planDetails, workoutName } from '../../../core/workouts/workout';
 import { resultText } from '../../../core/workouts/workout-progress';
 import { GoalRow } from '../../../shared/goal-row/goal-row';
 import { PageHeader } from '../../../shared/page-header/page-header';
@@ -25,6 +26,8 @@ export class GoalsPage {
     { value: 'week', label: 'Semana', missing: 'Você ainda não tem meta para a semana.' },
     { value: 'month', label: 'Mês', missing: 'Você ainda não tem meta para o mês.' },
   ] as const;
+  protected readonly needsPaceReview = needsPaceReview;
+  protected readonly paceSummary = paceSummary;
   protected readonly planDetails = planDetails;
   protected readonly resultText = resultText;
   protected readonly workoutName = workoutName;

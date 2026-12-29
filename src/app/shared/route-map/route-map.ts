@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { RoutePoint } from '../../core/runs/run.models';
+import { PaceZone, RoutePoint } from '../../core/runs/run.models';
 import { MapPreference } from './map-preference';
 
 const WIDTH = 320;
@@ -28,7 +28,12 @@ const MAX_ZOOM = 17;
         }
         @for (line of view.lines; track $index) {
           <polyline class="outline" [attr.points]="line" />
-          <polyline class="line" [attr.points]="line" />
+          @if (!zones()) {
+            <polyline class="line" [attr.points]="line" />
+          }
+        }
+        @for (part of view.parts; track $index) {
+          <polyline [attr.class]="'line ' + part.zone" [attr.points]="part.line" />
         }
         @if (view.start; as start) {
           <circle class="start" [attr.cx]="start[0]" [attr.cy]="start[1]" r="6" />
@@ -38,6 +43,19 @@ const MAX_ZOOM = 17;
         }
       }
     </svg>
+    @if (zones()) {
+      <ul aria-label="Legenda do ritmo instantâneo">
+        @for (item of legend; track item.zone) {
+          <li>
+            <svg class="sample" viewBox="0 0 36 10" aria-hidden="true">
+              <path class="outline" d="M5 5H31" />
+              <path [attr.class]="'line ' + item.zone" d="M5 5H31" />
+            </svg>
+            {{ item.label }}
+          </li>
+        }
+      </ul>
+    }
     @if (preference.streets()) {
       <p>
         Mapa ©
@@ -76,7 +94,8 @@ const MAX_ZOOM = 17;
       filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85);
     }
     /* The route keeps its colors: the white outline makes it readable on both themes. */
-    polyline {
+    polyline,
+    path {
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
@@ -88,6 +107,38 @@ const MAX_ZOOM = 17;
     .line {
       stroke: #1c66b3;
       stroke-width: 4;
+    }
+    .line.faster {
+      stroke: #2b9be6;
+      stroke-dasharray: 7 7;
+    }
+    .line.slower {
+      stroke: #0b2550;
+      stroke-dasharray: 0.1 7;
+      stroke-width: 5;
+    }
+    .line.none {
+      stroke: #7d8a99;
+    }
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin: 0;
+      padding: 0;
+      font-size: 13px;
+      list-style: none;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sample {
+      width: 36px;
+      border: 0;
+      border-radius: 0;
+      background: none;
     }
     circle {
       stroke: #fff;
@@ -111,9 +162,17 @@ export class RouteMap {
   protected readonly preference = inject(MapPreference);
 
   readonly segments = input.required<readonly RoutePoint[][]>();
+  /** Pace of each step, when the workout has a target. The styles never depend on color alone. */
+  readonly zones = input<readonly PaceZone[][]>();
   /** Current position, while the run is open. */
   readonly position = input<RoutePoint | null>(null);
 
+  protected readonly legend = [
+    { zone: 'on', label: 'No ritmo' },
+    { zone: 'faster', label: 'Mais rápido' },
+    { zone: 'slower', label: 'Mais lento' },
+    { zone: 'none', label: 'Descanso ou sem comparação' },
+  ] as const;
   protected readonly viewBox = `0 0 ${WIDTH} ${HEIGHT}`;
   protected readonly label = computed(() =>
     this.segments().some((segment) => segment.length > 1)
@@ -143,10 +202,28 @@ export class RouteMap {
       lines: segments
         .filter((segment) => segment.length > 1)
         .map((segment) => segment.map((point) => place(point).join(',')).join(' ')),
+      parts: (this.zones() ?? []).flatMap((zones, index) =>
+        zoneParts((segments[index] ?? []).map(place), zones),
+      ),
       start: start && place(start),
       end: place(last),
     };
   });
+}
+
+/** Joins the steps with the same pace. Each zone is about the step that ends at its point. */
+function zoneParts(points: readonly RoutePoint[], zones: readonly PaceZone[]) {
+  const parts: { zone: PaceZone; points: RoutePoint[] }[] = [];
+  for (let index = 1; index < points.length; index++) {
+    const zone = zones[index] ?? 'none';
+    const last = parts.at(-1);
+    if (last?.zone === zone) last.points.push(points[index]);
+    else parts.push({ zone, points: [points[index - 1], points[index]] });
+  }
+  return parts.map(({ zone, points: line }) => ({
+    zone,
+    line: line.map((point) => point.join(',')).join(' '),
+  }));
 }
 
 /** Web Mercator, in pixels of the whole world at the given zoom. */

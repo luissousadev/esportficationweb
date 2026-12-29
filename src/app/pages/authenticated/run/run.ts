@@ -3,11 +3,18 @@ import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { RoutePoint } from '../../../core/runs/run.models';
 import { RunTracker } from '../../../core/tracking/run-tracker';
-import { formatMeters, planDetails, workoutName } from '../../../core/workouts/workout';
-import { resultText, toResult } from '../../../core/workouts/workout-progress';
+import { formatPace, paceSummary, targetOf } from '../../../core/workouts/pace';
+import {
+  formatMeters,
+  needsPaceReview,
+  planDetails,
+  workoutName,
+} from '../../../core/workouts/workout';
+import { currentLap, resultText, toResult } from '../../../core/workouts/workout-progress';
 import { WorkoutService } from '../../../core/workouts/workout.service';
 import { ClockPipe, DistancePipe, PacePipe } from '../../../shared/format.pipes';
 import { PageHeader } from '../../../shared/page-header/page-header';
+import { PaceReadingsView } from '../../../shared/pace-readings/pace-readings';
 import { RouteMap } from '../../../shared/route-map/route-map';
 
 /** Asks for the location, records the run, and shows time, distance, pace, and route. */
@@ -19,6 +26,7 @@ import { RouteMap } from '../../../shared/route-map/route-map';
     DistancePipe,
     NgTemplateOutlet,
     PacePipe,
+    PaceReadingsView,
     PageHeader,
     RouteMap,
     RouterLink,
@@ -34,6 +42,9 @@ export class RunPage implements OnDestroy {
   /** Query parameter with the chosen workout. Absent in a free run. */
   readonly workout = input<string>();
   protected readonly chosen = computed(() => this.workouts.find(this.workout()));
+  protected readonly formatPace = formatPace;
+  protected readonly needsPaceReview = needsPaceReview;
+  protected readonly paceSummary = paceSummary;
   protected readonly planDetails = planDetails;
   protected readonly workoutName = workoutName;
 
@@ -62,6 +73,19 @@ export class RunPage implements OnDestroy {
     const chosen = this.chosen();
     const session = this.tracker.session();
     return !!chosen && !!session && session.workout?.workout.id !== chosen.id;
+  });
+
+  protected readonly needsReview = computed(() => {
+    const chosen = this.chosen();
+    return !!chosen && needsPaceReview(chosen);
+  });
+
+  /** Target of the open part or, during a rest, of the next interval. */
+  protected readonly target = computed(() => {
+    const progress = this.tracker.session()?.workout;
+    const pace = progress?.workout.pace;
+    if (!pace || progress.phase === 'done') return null;
+    return targetOf(pace, currentLap(progress));
   });
 
   /** Current step of the workout, with what is left of it. */

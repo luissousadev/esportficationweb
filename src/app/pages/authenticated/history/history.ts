@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { runsInWeek } from '../../../core/progress/progress';
 import { ProgressService } from '../../../core/progress/progress.service';
 import { RunStore, StatusFilter, WeekFilter } from '../../../core/runs/run.store';
+import { WorkoutResult } from '../../../core/workouts/workout-progress';
+import { expectedPace, formatPace, paceOf } from '../../../core/workouts/pace';
 import { workoutName } from '../../../core/workouts/workout';
 import { DistancePipe, DurationPipe } from '../../../shared/format.pipes';
 import { PageHeader } from '../../../shared/page-header/page-header';
@@ -33,6 +35,14 @@ export class HistoryPage {
           );
     return inPeriod.filter((run) => status === 'all' || run.status === status);
   });
+
+  /** Such as "5:32, alvo 5:30". Only for workouts with a set pace. */
+  protected paceText({ workout, paceLaps = [] }: WorkoutResult): string | null {
+    const actual = paceOf(paceLaps);
+    if (!workout.pace) return null;
+    const target = `alvo ${formatPace(expectedPace(workout.pace, paceLaps))}`;
+    return `${actual === null ? 'não medido' : formatPace(actual)}, ${target}`;
+  }
 
   protected setWeek(value: string): void {
     this.store.weekFilter.set(value as WeekFilter);

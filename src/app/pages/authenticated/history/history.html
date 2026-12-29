@@ -42,6 +42,11 @@
                 <span class="row">
                   <span>Treino</span><span>{{ workoutName(result.workout) }}</span>
                 </span>
+                @if (paceText(result); as pace) {
+                  <span class="row"
+                    ><span>Ritmo total</span><span>{{ pace }}</span></span
+                  >
+                }
               }
               <span class="row">
                 <span>Distância</span><span>{{ run.distanceKm | distance }}</span>

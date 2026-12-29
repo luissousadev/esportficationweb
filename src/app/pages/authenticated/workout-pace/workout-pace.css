@@ -1,0 +1,73 @@
+form,
+fieldset {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+form {
+  gap: 16px;
+}
+fieldset {
+  gap: 12px;
+  margin: 0;
+}
+fieldset:not(.card) {
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+/* Keeps the title inside the card instead of on its border. */
+.card legend {
+  float: left;
+  color: var(--color-heading);
+}
+fieldset:not(.card) legend {
+  margin-bottom: 10px;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.option:has(input:checked) {
+  border-color: var(--color-link);
+  background: var(--color-raised);
+}
+.option input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-link);
+}
+.option small {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.balance {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.actions:empty {
+  display: none;
+}

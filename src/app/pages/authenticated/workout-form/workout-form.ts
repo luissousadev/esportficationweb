@@ -111,7 +111,8 @@ export class WorkoutFormPage implements OnInit {
     return !isPlan({ ...intervals, restSeconds: this.readRest() });
   }
 
-  protected async save(start: boolean): Promise<void> {
+  /** The pace has its own screen, right after this one. */
+  protected async save(): Promise<void> {
     this.submitted.set(true);
     const plan = this.plan();
     if (!plan) return;
@@ -121,12 +122,10 @@ export class WorkoutFormPage implements OnInit {
       name: name.trim(),
       date: date || null,
       plan,
+      pace: this.service.find(this.id() ?? this.from())?.pace,
     };
     this.service.save(workout);
-    await this.router.navigate(
-      [start ? '/run' : '/workouts'],
-      start ? { queryParams: { workout: workout.id } } : {},
-    );
+    await this.router.navigate(['/workouts', workout.id, 'pace']);
   }
 
   protected async remove(id: string): Promise<void> {
