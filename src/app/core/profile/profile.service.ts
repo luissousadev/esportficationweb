@@ -14,15 +14,6 @@ export interface RunnerProfile extends RunnerAnswers {
   showAchievements: boolean;
 }
 
-const DEMO_PROFILE: RunnerProfile = {
-  displayName: '',
-  comfortDistance: '5-to-10',
-  weeklyFrequency: 3,
-  objective: 'distance',
-  goals: DEMO_GOALS,
-  showAchievements: true,
-};
-
 /** Goal form as typed. An empty unit means no goal. */
 export interface GoalDraft extends Record<Period, { unit: GoalUnit | ''; target: string }> {
   displayName: string;
@@ -67,19 +58,13 @@ export class ProfileService {
     this.saveFailed.set(!writeStored(storageKey(id), profile));
   }
 
-  /** The demo account opens ready to explore, without the questions. */
-  openDemo(): void {
-    this.auth.enterDemo();
-    if (!this.current()) this.save(DEMO_PROFILE);
-  }
-
   finishOnboarding(): void {
     const { comfortDistance, weeklyFrequency, objective } = this.answers();
     if (!comfortDistance || !weeklyFrequency || !objective) return;
     const profile = this.current();
     this.save({
       displayName: profile?.displayName ?? '',
-      goals: profile?.goals ?? NO_GOALS,
+      goals: profile?.goals ?? (this.auth.isDemo() ? DEMO_GOALS : NO_GOALS),
       showAchievements: profile?.showAchievements ?? true,
       comfortDistance,
       weeklyFrequency,

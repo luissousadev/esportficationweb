@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { DEMO_USER } from './auth.mock-data';
 import { AuthService } from './auth.service';
 
 const newUser = { name: ' Sam ', email: 'Sam@Example.test', password: 'Secret123' };
@@ -22,7 +21,10 @@ describe('AuthService', { timeout: 40_000 }, () => {
   it('should open and close the demo session', () => {
     const auth = start();
     auth.enterDemo();
-    expect(auth.user()).toEqual(DEMO_USER);
+    expect(auth.isDemo()).toBe(true);
+    const user = auth.user();
+    expect(user?.name).toBe('Usuário demonstração');
+    expect(start().user()).toEqual(user);
     auth.logout();
     expect(auth.isAuthenticated()).toBe(false);
     expect(start().isAuthenticated()).toBe(false);

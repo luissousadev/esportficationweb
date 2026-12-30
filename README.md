@@ -70,7 +70,7 @@ Covers the "Sprint 0 / Mockup" cut of the agile backlog v1.0: US01, US02, US03, 
 
 On the first access of an account, `/login` and `/sign-up` open three questions, one per screen: comfortable distance today, runs per week, and first objective. They end in a summary and are saved as the runner profile in this browser. The next logins go straight to `/home`.
 
-- The answers never change the weekly goal. New accounts set theirs on `/goal`.
+- The answers never change the weekly goal. The demo account starts with the backlog goal of 3, and new accounts set theirs on `/goal`.
 - The objective chooses which weekly number appears on Home: longest run, average pace, completed runs, or total distance.
 - The answers can be edited from the profile. Leaving before the end shows the questions again on the next login.
 - Inner pages still open without a profile, and Home invites the user to answer.
@@ -94,7 +94,7 @@ On the first access of an account, `/login` and `/sign-up` open three questions,
 - Finishing is idempotent by session id. If saving fails, the run stays open to try again. A page closed during a run brings it back paused.
 - Recorded runs replace the fictional ones on every screen and use the real date, so they are never added up. Deleting all of them brings the demo back.
 - Routes are personal data. They stay in this browser, are not logged or sent, and can be deleted with the run.
-- The street map is off by default. When the user turns it on, the browser loads tiles from OpenStreetMap, which then knows the region on the screen. Follow its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and choose a provider with a service agreement before a real launch.
+- The street map is on until the user hides it. The browser loads tiles from OpenStreetMap, which then knows the region on the screen. The app says so before asking for the location and below the map. Follow its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and choose a provider with a service agreement before a real launch.
 - Browsers only give the location on HTTPS or localhost, and stop it when the screen is locked or the page is in background. The app keeps the screen on when the browser allows it, but does not promise background capture.
 
 ### Goals and workouts
@@ -113,7 +113,7 @@ Shown in this order: workout, day, week, and month (backlog v1.6, EP07). There i
 
 ### Demo scenarios
 
-The clock is fixed at Saturday, December 26, 2026 (`core/platform/clock.ts`). The demo account has a weekly goal of 3, two completed runs (5 km and 8 km), and one not completed. It opens with "Ver demonstração" on the login screen, without the questions. Other accounts start without runs or a goal and always use the real date.
+The clock is fixed at Saturday, December 26, 2026 (`core/platform/clock.ts`). The demo account has a weekly goal of 3, two completed runs (5 km and 8 km), and one not completed. It is already registered as "Usuário demonstração" and opens with "Ver demonstração" on the login screen, without a password. It follows the same rules as any account, including the three questions. Each tap on the button starts from zero and deletes what the previous demonstration left in this browser. Reloading keeps the open one, and the accounts of people are never affected. Other accounts start without runs or a goal and always use the real date.
 
 Open the app with one of these parameters to show other situations. The choice lasts until the tab closes.
 
@@ -144,7 +144,7 @@ The demonstration version works without a server. Accounts exist only in the bro
 
 ## Offline use
 
-The production build has a service worker (`ngsw-config.json`) that keeps the app in the browser on the first visit, so it later opens without internet. Only the street map needs a connection. A new version is downloaded in background and applied on the next visit to `/login` or `/home`, never during a run (`core/platform/app-updates.ts`). `npm start` has no service worker.
+The production build has a service worker (`ngsw-config.json`) that keeps the app in the browser on the first visit, so it later opens without internet. The GPS run assumes a connection, which it needs for the street map, but a run is not stopped or lost if the connection drops. A new version is downloaded in background and applied on the next visit to `/login` or `/home`, never during a run (`core/platform/app-updates.ts`). `npm start` has no service worker.
 
 ## Smartphone frame
 

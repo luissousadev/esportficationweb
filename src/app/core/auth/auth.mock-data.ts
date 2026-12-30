@@ -1,14 +1,20 @@
 import { Goals, NO_GOALS } from '../goals/goals';
 import { User } from './auth.models';
 
-export const DEMO_USER_ID = 'demo';
+const DEMO_ID = 'demo';
 
-/** Fictional account opened by the "Ver demonstração" button. */
-export const DEMO_USER: User = {
-  id: DEMO_USER_ID,
-  name: 'Alex Demo',
-  email: 'demo@sportfication.test',
-};
+/** Fictional account. Each visit gets its own id, so it never sees the data of the previous one. */
+export function newDemoUser(): User {
+  return demoUser(`${DEMO_ID}-${crypto.randomUUID()}`);
+}
+
+export function demoUser(id: string): User {
+  return { id, name: 'Usuário demonstração', email: 'demo@sportfication.test' };
+}
+
+export function isDemoId(userId: string | undefined): boolean {
+  return userId === DEMO_ID || !!userId?.startsWith(`${DEMO_ID}-`);
+}
 
 /** Goal of the fictional backlog scenario: 2 of 3 runs. */
 export const DEMO_GOALS: Goals = { ...NO_GOALS, week: { unit: 'runs', target: 3 } };

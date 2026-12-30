@@ -37,7 +37,8 @@ describe('GPS run', () => {
     TestBed.configureTestingModule({
       providers: [...appConfig.providers, { provide: LocationProvider, useValue: gps }],
     });
-    TestBed.inject(AuthService).enterDemo();
+    const auth = TestBed.inject(AuthService);
+    if (!auth.isAuthenticated()) auth.enterDemo();
     TestBed.inject(ProfileService).save({
       displayName: '',
       comfortDistance: '5-to-10',
@@ -376,15 +377,23 @@ describe('GPS run', () => {
     expect(run.workout!.laps[0].distanceM).toBeCloseTo(155.7, 0);
   });
 
-  it('should load the streets only after the user asks for them', async () => {
+  it('should tell about the street map before loading it, and remember when it is hidden', async () => {
     await start();
+    await open('/run');
+    expect(text()).toContain('OpenStreetMap, que recebe a região mostrada');
+    expect(root().querySelector('image')).toBeNull();
     await startRunning();
     await move(3);
-    expect(root().querySelector('image')).toBeNull();
-    await click('Mostrar ruas no mapa');
     expect(root().querySelector('image')?.getAttribute('href')).toMatch(
       /^https:\/\/tile\.openstreetmap\.org\/17\/\d+\/\d+\.png$/,
     );
     expect(text()).toContain('colaboradores do OpenStreetMap');
+    await click('Ocultar ruas');
+    expect(root().querySelector('image')).toBeNull();
+    window.dispatchEvent(new Event('pagehide'));
+    await start();
+    await open('/run');
+    expect(root().querySelector('svg polyline')).not.toBeNull();
+    expect(root().querySelector('image')).toBeNull();
   });
 });

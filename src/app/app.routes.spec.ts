@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { appConfig } from './app.config';
-import { DEMO_USER } from './core/auth/auth.mock-data';
 import { AuthService } from './core/auth/auth.service';
 
 describe('Application routes', () => {
@@ -30,7 +29,7 @@ describe('Application routes', () => {
 
   it.each([
     ['/', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
-    ['/home', '/home', 'Olá, Alex Demo'],
+    ['/home', '/home', 'Olá, Usuário demonstração'],
     ['/run', '/run', 'Corrida com GPS'],
     ['/history', '/history', 'Histórico'],
     ['/evolution', '/evolution', 'Evolução'],
@@ -50,13 +49,13 @@ describe('Application routes', () => {
     expect(harness.fixture.nativeElement.querySelector('h1')?.textContent).toBe(heading);
   });
 
-  it('should open the demonstration in one tap, without questions', async () => {
+  it('should open the demonstration without a password, and ask the questions', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/login');
     const root = harness.fixture.nativeElement as HTMLElement;
     root.querySelector<HTMLButtonElement>('.demo')?.click();
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/home'));
-    expect(TestBed.inject(AuthService).user()).toEqual(DEMO_USER);
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/onboarding/1'));
+    expect(TestBed.inject(AuthService).isDemo()).toBe(true);
   });
 
   it.each([

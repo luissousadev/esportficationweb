@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { readStored, removeStored, writeStored } from '../platform/storage';
-import { DEMO_USER } from './auth.mock-data';
+import { readStored, removeStored, storedKeys, writeStored } from '../platform/storage';
+import { demoUser, isDemoId, newDemoUser } from './auth.mock-data';
 import { AuthResult, NewUser, User } from './auth.models';
 import { PasswordHash, hashPassword, matchesPassword } from './password';
 
@@ -24,10 +24,16 @@ export class AuthService {
 
   readonly user = this.currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
+  readonly isDemo = computed(() => isDemoId(this.currentUser()?.id));
 
-  /** Opens the fictional account, which has no password. */
+  /** Opens the fictional account from the start, deleting what the previous visit left. */
   enterDemo(): void {
-    this.startSession(DEMO_USER);
+    // The fourth part of a key is the account id. The accounts of people are never touched.
+    for (const key of storedKeys()) {
+      const [app, , , userId] = key.split('.');
+      if (app === 'sportfication' && isDemoId(userId)) removeStored(key);
+    }
+    this.startSession(newDemoUser());
   }
 
   async signUp({ name, email, password }: NewUser): Promise<AuthResult> {
@@ -102,7 +108,8 @@ function findAccount(email: string): Account | undefined {
 
 function readSession(): User | null {
   const id = readStored(SESSION_KEY);
-  const user = [DEMO_USER, ...readAccounts()].find((account) => account.id === id);
+  if (typeof id === 'string' && isDemoId(id)) return demoUser(id);
+  const user = readAccounts().find((account) => account.id === id);
   return user ? { id: user.id, name: user.name, email: user.email } : null;
 }
 

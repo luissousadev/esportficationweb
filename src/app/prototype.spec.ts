@@ -45,7 +45,7 @@ describe('Prototype flow', () => {
       providers: [...appConfig.providers, { provide: DEMO_SCENARIO, useValue: scenario }],
     });
     const auth = TestBed.inject(AuthService);
-    auth.enterDemo();
+    if (!auth.isAuthenticated()) auth.enterDemo();
     const profiles = TestBed.inject(ProfileService);
     if (!firstAccess && !profiles.profile()) profiles.save(PROFILE);
     harness = await RouterTestingHarness.create();
@@ -203,34 +203,72 @@ describe('Prototype flow', () => {
     await click('Começar');
     await vi.waitFor(() => expect(url()).toBe('/home'));
     await open('/home');
-    expect(text()).toContain('Definir minhas metas');
+    expect(text()).toContain('2/3');
     expect(text()).toContain('Melhorar meu ritmo');
     expect(text()).toContain('Seu ritmo médio nesta semana: 5:37 min/km.');
 
     await start('default', true);
-    expect(TestBed.inject(ProfileService).profile()).toEqual({
-      ...PROFILE,
-      goals: { day: null, week: null, month: null },
-      weeklyFrequency: 1,
-    });
+    expect(TestBed.inject(ProfileService).profile()).toEqual({ ...PROFILE, weeklyFrequency: 1 });
     await open('/profile');
     expect(text()).toContain('De 5 a 10 km');
   });
 
-  it('should open the app without questions or login when the profile exists', async () => {
+  it('should start each demonstration from zero, without touching other accounts', async () => {
+    await start('default', true);
+    const auth = TestBed.inject(AuthService);
+    const workouts = TestBed.inject(WorkoutService);
+    const plan = { kind: 'time', minutes: 30 } as const;
+    await auth.signUp({ name: 'Sam', email: 'sam@example.test', password: 'Secret123' });
+    const person = auth.user()!.id;
+    workouts.save({ id: 'mine', name: 'Meu', date: null, plan });
+    auth.logout();
+
+    const enter = async () => {
+      await harness.navigateByUrl('/login');
+      await click('Ver demonstração');
+      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/onboarding/1'));
+      expect(workouts.workouts()).toEqual([]);
+      expect(TestBed.inject(ProfileService).answers()).toEqual({});
+      for (const answer of ['Até 5 km', '1 vez', 'Melhorar meu ritmo', 'Começar']) {
+        await click(answer);
+      }
+      await open('/home');
+      expect(text()).toContain('Olá, Usuário demonstração');
+      expect(text()).toContain('2/3');
+    };
+    await enter();
+    auth.logout();
+    await enter();
+    expect(localStorage.getItem(`sportfication.workouts.v1.${person}`)).toContain('Meu');
+    workouts.save({ id: 'demo', name: 'Da demonstração', date: null, plan });
+    TestBed.inject(GameProfileService).save(GAME_PROFILE);
+    const run = { ...DEMO_RUNS[0], id: 'real', source: 'gps' as const };
+    await TestBed.inject(RunStore).save(auth.user()!.id, run);
+
+    // Reloading keeps the open demonstration.
     await start();
+    expect(TestBed.inject(WorkoutService).workouts()).toHaveLength(1);
     await open('/');
     expect(TestBed.inject(Router).url).toBe('/home');
-  });
+  }, 40_000);
 
-  it('should show the demonstration goal in one tap', async () => {
-    await start('default', true);
-    TestBed.inject(AuthService).logout();
+  it('should clear the open demonstration when another one starts', async () => {
+    await start();
+    const auth = TestBed.inject(AuthService);
+    const workouts = TestBed.inject(WorkoutService);
+    localStorage.setItem('sportfication.workouts.v1.person', '[]');
+    localStorage.setItem('sportfication.workouts.v1.demo', '[]');
+    workouts.save({ id: 'w', name: '', date: null, plan: { kind: 'time', minutes: 30 } });
+    const old = auth.user()!.id;
+    // Without a logout, straight from the login screen.
     await harness.navigateByUrl('/login');
     await click('Ver demonstração');
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/home'));
-    await open('/home');
-    expect(text()).toContain('2/3');
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/onboarding/1'));
+    expect(workouts.workouts()).toEqual([]);
+    const keys = Object.keys(localStorage);
+    expect(keys.some((key) => key.endsWith(old))).toBe(false);
+    expect(keys).not.toContain('sportfication.workouts.v1.demo');
+    expect(keys).toContain('sportfication.workouts.v1.person');
   });
 
   it.each([
@@ -294,6 +332,7 @@ describe('Prototype flow', () => {
 
   it('should keep the weekly goal of a profile saved before the other periods', async () => {
     const { goals, ...older } = PROFILE;
+    localStorage.setItem('sportfication.session.v1', '"demo"');
     localStorage.setItem(
       'sportfication.profile.v2.demo',
       JSON.stringify({ ...older, weeklyTarget: goals.week!.target }),
@@ -591,6 +630,7 @@ describe('Prototype flow', () => {
 
   it('should ask only for the missing fields of an older game profile', async () => {
     const { country, gender, ...older } = GAME_PROFILE;
+    localStorage.setItem('sportfication.session.v1', '"demo"');
     localStorage.setItem('sportfication.game-profile.v1.demo', JSON.stringify(older));
     await start();
     const game = TestBed.inject(GameProfileService);

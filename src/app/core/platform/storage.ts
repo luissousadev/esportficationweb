@@ -26,3 +26,11 @@ export function removeStored(key: string): boolean {
     return false;
   }
 }
+
+export function storedKeys(): string[] {
+  try {
+    return Object.keys(localStorage);
+  } catch {
+    return [];
+  }
+}

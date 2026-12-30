@@ -9,7 +9,7 @@ const TILE = 256;
 const MAX_ZOOM = 17;
 
 /**
- * Draws the route on the device. The street map behind it is optional, because loading it tells
+ * Draws the route on the device. The user can hide the street map behind it, because loading it tells
  * OpenStreetMap which region is on the screen. The route itself is never sent.
  */
 @Component({
@@ -70,11 +70,11 @@ const MAX_ZOOM = 17;
       <button class="button secondary" type="button" (click)="preference.set(true)">
         Mostrar ruas no mapa
       </button>
-      <p>
-        As ruas vêm do OpenStreetMap, um serviço externo que fica sabendo a região mostrada. O seu
-        percurso não é enviado.
-      </p>
     }
+    <p>
+      As ruas vêm do OpenStreetMap, um serviço externo que recebe a região mostrada. O seu percurso
+      não é enviado.
+    </p>
   `,
   styles: `
     :host {

@@ -1,5 +1,4 @@
 import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
-import { DEMO_USER_ID } from '../auth/auth.mock-data';
 import { AuthService } from '../auth/auth.service';
 import { CLOCK } from '../platform/clock';
 import { readStored, removeStored, writeStored } from '../platform/storage';
@@ -21,7 +20,7 @@ export class GameProfileService {
   private readonly demoToday = inject(CLOCK)();
   private readonly userId = computed(() => this.auth.user()?.id);
   /** Only the demo account uses the fixed date. */
-  readonly today = computed(() => (this.userId() === DEMO_USER_ID ? this.demoToday : new Date()));
+  readonly today = computed(() => (this.auth.isDemo() ? this.demoToday : new Date()));
   /** May be incomplete, when it was saved before a new required field existed. */
   private readonly current = linkedSignal<Partial<GameProfile> | null>(() => {
     const id = this.userId();

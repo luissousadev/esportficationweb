@@ -53,7 +53,7 @@ export class LoginPage {
   }
 
   protected async enterDemo(): Promise<void> {
-    this.profiles.openDemo();
-    await this.router.navigateByUrl('/home');
+    this.auth.enterDemo();
+    await this.router.navigateByUrl(this.profiles.startUrl());
   }
 }

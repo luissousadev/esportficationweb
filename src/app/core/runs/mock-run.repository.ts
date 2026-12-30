@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { DEMO_USER_ID, MOCK_DELAY_MS } from '../auth/auth.mock-data';
+import { MOCK_DELAY_MS, isDemoId } from '../auth/auth.mock-data';
 import { readStored, writeStored } from '../platform/storage';
 import { DEMO_SCENARIO } from './demo-scenario';
 import { DEMO_RUNS, THIRD_COMPLETED_RUN } from './run.fixtures';
@@ -22,7 +22,7 @@ export class MockRunRepository {
     }
     const recorded = readRuns(userId);
     if (recorded.length) return recorded;
-    if (userId !== DEMO_USER_ID || this.scenario === 'empty') return [];
+    if (!isDemoId(userId) || this.scenario === 'empty') return [];
     return this.scenario === 'goal-reached' ? [...DEMO_RUNS, THIRD_COMPLETED_RUN] : [...DEMO_RUNS];
   }
 

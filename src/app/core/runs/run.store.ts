@@ -1,5 +1,4 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { DEMO_USER_ID } from '../auth/auth.mock-data';
 import { AuthService } from '../auth/auth.service';
 import { Run, RunStatus } from './run.models';
 import { RunRepository } from './run.repository';
@@ -20,7 +19,7 @@ export class RunStore {
   /** True when the runs were recorded by GPS. They are never mixed with the fictional ones. */
   readonly isRecorded = computed(() => this.runs().some((run) => run.source === 'gps'));
   /** True with the fictional runs and their fixed date. Other accounts always use the real date. */
-  readonly isDemo = computed(() => this.userId() === DEMO_USER_ID && !this.isRecorded());
+  readonly isDemo = computed(() => this.auth.isDemo() && !this.isRecorded());
   readonly statusFilter = signal<StatusFilter>('all');
   readonly weekFilter = signal<WeekFilter>('this-week');
 
