@@ -31,7 +31,7 @@ export const WORKOUT_LIMITS = {
 } as const;
 
 export const WORKOUT_KINDS = [
-  { value: 'intervals', label: 'Intervalo' },
+  { value: 'intervals', label: 'Intervalado' },
   { value: 'time', label: 'Tempo' },
   { value: 'distance', label: 'Distância' },
 ] as const;

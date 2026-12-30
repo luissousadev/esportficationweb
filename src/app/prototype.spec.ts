@@ -314,7 +314,7 @@ describe('Prototype flow', () => {
     for (const id of ['repetitions', 'repetition-km', 'rest-minutes', 'rest-seconds']) {
       expect(root().querySelector<HTMLInputElement>(`#${id}`)!.value).toBe('');
     }
-    expect(text()).toContain('Intervalo');
+    expect(text()).toContain('Intervalado');
     expect(text()).toContain('Quantos tiros');
     expect(text()).not.toContain('Digite quantos tiros');
     await click('Salvar e escolher ritmo');
