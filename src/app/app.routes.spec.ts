@@ -18,6 +18,18 @@ describe('Application routes', () => {
     ['/login', '/login', 'Boas-vindas de volta'],
     ['/forgot-password', '/forgot-password', 'Esqueceu a senha?'],
     ['/sign-up', '/sign-up', 'Crie sua conta'],
+    ['/home', '/login', 'Boas-vindas de volta'],
+    ['/history/demo-1', '/login', 'Boas-vindas de volta'],
+    ['/onboarding/1', '/login', 'Boas-vindas de volta'],
+  ])('without login, %s should open %s', async (url, finalUrl, heading) => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    expect(TestBed.inject(Router).url).toBe(finalUrl);
+    expect(harness.fixture.nativeElement.querySelector('h1')?.textContent).toBe(heading);
+  });
+
+  it.each([
+    ['/', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
     ['/home', '/home', 'Olá, Alex Demo'],
     ['/run', '/run', 'Corrida com GPS'],
     ['/history', '/history', 'Histórico'],
@@ -30,19 +42,20 @@ describe('Application routes', () => {
     ['/onboarding/3', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
     ['/onboarding/summary', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
     ['/onboarding/9', '/onboarding/1', 'Qual distância você corre hoje com conforto?'],
-  ])('without login, %s should open %s', async (url, finalUrl, heading) => {
+  ])('with login, %s should open %s', async (url, finalUrl, heading) => {
+    TestBed.inject(AuthService).enterDemo();
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     expect(TestBed.inject(Router).url).toBe(finalUrl);
     expect(harness.fixture.nativeElement.querySelector('h1')?.textContent).toBe(heading);
   });
 
-  it('should start the questions after the first login, with one click and empty fields', async () => {
+  it('should open the demonstration in one tap, without questions', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/login');
     const root = harness.fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('button[type=submit]')?.click();
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/onboarding/1'));
+    root.querySelector<HTMLButtonElement>('.demo')?.click();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/home'));
     expect(TestBed.inject(AuthService).user()).toEqual(DEMO_USER);
   });
 
@@ -57,6 +70,7 @@ describe('Application routes', () => {
     ['/complete-profile', '/profile'],
     ['/onboarding', '/login'],
   ])('Back on %s should open %s', async (url, parentUrl) => {
+    TestBed.inject(AuthService).enterDemo();
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
     const root = harness.fixture.nativeElement as HTMLElement;

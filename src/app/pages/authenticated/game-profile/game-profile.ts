@@ -21,7 +21,6 @@ import {
   GameProfileDraft,
   GameProfileService,
 } from '../../../core/game-profile/game-profile.service';
-import { CLOCK } from '../../../core/platform/clock';
 import { decimalText, isWithin, parseDecimal } from '../../../core/platform/numbers';
 import { PageHeader } from '../../../shared/page-header/page-header';
 
@@ -35,7 +34,7 @@ import { PageHeader } from '../../../shared/page-header/page-header';
 export class GameProfilePage implements OnDestroy {
   protected readonly service = inject(GameProfileService);
   private readonly router = inject(Router);
-  private readonly today = inject(CLOCK)();
+  private readonly today = this.service.today();
   private readonly initial = this.service.draft() ?? toDraft(this.service.saved());
   private finished = false;
 

@@ -65,52 +65,13 @@
         </p>
       </div>
 
-      <div class="field">
-        <label for="password">Senha</label>
-        <div class="password-field">
-          <input
-            id="password"
-            [type]="passwordVisible() ? 'text' : 'password'"
-            formControlName="password"
-            autocomplete="new-password"
-            placeholder="Pelo menos 8 caracteres"
-            [attr.aria-invalid]="isInvalid('password')"
-            aria-describedby="password-error"
-          />
-          <button
-            class="password-toggle"
-            type="button"
-            (click)="togglePasswordVisibility()"
-            [attr.aria-label]="passwordVisible() ? 'Ocultar senhas' : 'Mostrar senhas'"
-          >
-            {{ passwordVisible() ? 'Ocultar' : 'Mostrar' }}
-          </button>
-        </div>
-        <p id="password-error" class="error">
-          @if (isInvalid('password')) {
-            Use pelo menos 8 caracteres.
-          }
-        </p>
-      </div>
-
-      <div class="field">
-        <label for="confirm-password">Confirmar senha</label>
-        <input
-          id="confirm-password"
-          [type]="passwordVisible() ? 'text' : 'password'"
-          formControlName="confirmPassword"
-          autocomplete="new-password"
-          placeholder="Repita sua senha"
-          [attr.aria-invalid]="isConfirmationInvalid()"
-          aria-describedby="confirm-password-error"
-        />
-        <p id="confirm-password-error" class="error">
-          @if (isConfirmationInvalid()) {
-            As senhas precisam ser iguais.
-          }
-        </p>
-      </div>
-
+      <app-new-password
+        [password]="signUpForm.controls.password"
+        [confirmation]="signUpForm.controls.confirmPassword"
+      />
+      <p class="note">
+        Sua conta fica salva só neste aparelho e neste navegador, e funciona sem internet.
+      </p>
       <p class="form-error" role="alert">{{ errorMessage() }}</p>
       <button class="button" type="submit" [attr.aria-disabled]="submitting()">
         {{ submitting() ? 'Criando conta…' : 'Criar conta' }}

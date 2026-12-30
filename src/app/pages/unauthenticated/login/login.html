@@ -13,17 +13,25 @@
       <p>Entre na sua conta.</p>
     </div>
 
-    <form (submit)="enter($event)" novalidate>
+    <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
       <div class="field">
         <label for="email">E-mail</label>
         <input
           id="email"
           type="email"
+          formControlName="email"
           autocomplete="username"
           autocapitalize="none"
           spellcheck="false"
           placeholder="voce@exemplo.com"
+          [attr.aria-invalid]="isInvalid('email')"
+          aria-describedby="email-error"
         />
+        <p id="email-error" class="error">
+          @if (isInvalid('email')) {
+            Digite um e-mail válido.
+          }
+        </p>
       </div>
 
       <div class="field">
@@ -33,7 +41,10 @@
             id="password"
             [type]="passwordVisible() ? 'text' : 'password'"
             autocomplete="current-password"
+            formControlName="password"
             placeholder="Digite sua senha"
+            [attr.aria-invalid]="isInvalid('password')"
+            aria-describedby="password-error"
           />
           <button
             class="password-toggle"
@@ -44,12 +55,23 @@
             {{ passwordVisible() ? 'Ocultar' : 'Mostrar' }}
           </button>
         </div>
+        <p id="password-error" class="error">
+          @if (isInvalid('password')) {
+            Digite sua senha.
+          }
+        </p>
       </div>
 
       <a class="forgot-password" routerLink="/forgot-password">Esqueceu a senha?</a>
-      <button class="button" type="submit">Entrar</button>
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      <button class="button" type="submit" [attr.aria-disabled]="submitting()">
+        {{ submitting() ? 'Entrando…' : 'Entrar' }}
+      </button>
     </form>
 
     <p class="switch-page">Ainda não tem conta? <a routerLink="/sign-up">Criar conta</a></p>
+    <button class="button secondary demo" type="button" (click)="enterDemo()">
+      Ver demonstração
+    </button>
   </section>
 </main>

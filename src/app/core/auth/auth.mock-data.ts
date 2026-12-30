@@ -3,7 +3,7 @@ import { User } from './auth.models';
 
 export const DEMO_USER_ID = 'demo';
 
-/** Fictional account opened by the login button. */
+/** Fictional account opened by the "Ver demonstração" button. */
 export const DEMO_USER: User = {
   id: DEMO_USER_ID,
   name: 'Alex Demo',

@@ -20,9 +20,9 @@ import { RunStore } from '../../core/runs/run.store';
         <ng-content />
         <p class="demo-note">
           {{
-            store.isRecorded()
-              ? 'Corridas registradas por GPS e salvas só neste navegador.'
-              : 'Dados de demonstração. Estas corridas são fictícias.'
+            store.isDemo()
+              ? 'Dados de demonstração. Estas corridas são fictícias.'
+              : 'Corridas registradas por GPS e salvas só neste navegador.'
           }}
         </p>
       }

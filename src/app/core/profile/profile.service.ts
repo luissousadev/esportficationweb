@@ -1,5 +1,5 @@
-import { Injectable, inject, linkedSignal, signal } from '@angular/core';
-import { DEMO_GOALS, DEMO_USER_ID } from '../auth/auth.mock-data';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { DEMO_GOALS } from '../auth/auth.mock-data';
 import { AuthService } from '../auth/auth.service';
 import { GoalUnit, Goals, NO_GOALS, Period, isGoals } from '../goals/goals';
 import { readStored, writeStored } from '../platform/storage';
@@ -13,6 +13,15 @@ export interface RunnerProfile extends RunnerAnswers {
   /** False shows the neutral version, without achievements. */
   showAchievements: boolean;
 }
+
+const DEMO_PROFILE: RunnerProfile = {
+  displayName: '',
+  comfortDistance: '5-to-10',
+  weeklyFrequency: 3,
+  objective: 'distance',
+  goals: DEMO_GOALS,
+  showAchievements: true,
+};
 
 /** Goal form as typed. An empty unit means no goal. */
 export interface GoalDraft extends Record<Period, { unit: GoalUnit | ''; target: string }> {
@@ -32,6 +41,9 @@ export class ProfileService {
 
   /** Null until the runner finishes the onboarding questions. */
   readonly profile = this.current.asReadonly();
+
+  /** First screen after the login. */
+  readonly startUrl = computed(() => (this.current() ? '/home' : '/onboarding/1'));
 
   /** Onboarding answers in progress. They only become the profile at the end. */
   readonly answers = linkedSignal<Partial<RunnerAnswers>>(() => {
@@ -55,14 +67,19 @@ export class ProfileService {
     this.saveFailed.set(!writeStored(storageKey(id), profile));
   }
 
+  /** The demo account opens ready to explore, without the questions. */
+  openDemo(): void {
+    this.auth.enterDemo();
+    if (!this.current()) this.save(DEMO_PROFILE);
+  }
+
   finishOnboarding(): void {
     const { comfortDistance, weeklyFrequency, objective } = this.answers();
     if (!comfortDistance || !weeklyFrequency || !objective) return;
     const profile = this.current();
-    const firstGoals = this.auth.user()?.id === DEMO_USER_ID ? DEMO_GOALS : NO_GOALS;
     this.save({
       displayName: profile?.displayName ?? '',
-      goals: profile?.goals ?? firstGoals,
+      goals: profile?.goals ?? NO_GOALS,
       showAchievements: profile?.showAchievements ?? true,
       comfortDistance,
       weeklyFrequency,

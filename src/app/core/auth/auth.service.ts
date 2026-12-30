@@ -1,53 +1,88 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { DEMO_USER, MOCK_DELAY_MS } from './auth.mock-data';
+import { readStored, removeStored, writeStored } from '../platform/storage';
+import { DEMO_USER } from './auth.mock-data';
 import { AuthResult, NewUser, User } from './auth.models';
+import { PasswordHash, hashPassword, matchesPassword } from './password';
 
-const SESSION_KEY = 'sportfication.mock-session';
+interface Account extends User {
+  password: PasswordHash;
+}
+
+const ACCOUNTS_KEY = 'sportfication.accounts.v1';
+/** Id of the signed-in user. It stays after the browser closes, until the logout. */
+const SESSION_KEY = 'sportfication.session.v1';
+const NOT_SAVED = 'Este navegador não conseguiu gravar os dados. Libere espaço e tente de novo.';
 
 /**
- * Mock authentication. Replace the method bodies with API calls when the backend exists.
- * Passwords are never stored. Accounts live in memory only, and the session keeps just the id, name and email.
+ * Accounts of the demonstration version. They exist only in this browser, work offline, and are
+ * never sent anywhere. This separates the data of each person, but it is not real security:
+ * whoever has the device can read the storage or set a new password.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly users: User[] = [DEMO_USER];
   private readonly currentUser = signal<User | null>(readSession());
 
   readonly user = this.currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this.currentUser() !== null);
 
-  /** The prototype does not check credentials. */
+  /** Opens the fictional account, which has no password. */
   enterDemo(): void {
     this.startSession(DEMO_USER);
   }
 
-  async signUp({ name, email }: NewUser): Promise<AuthResult> {
-    await mockDelay();
-    if (this.findUser(email)) {
-      return { ok: false, message: 'Já existe uma conta com este e-mail.' };
+  async signUp({ name, email, password }: NewUser): Promise<AuthResult> {
+    const user = { id: crypto.randomUUID(), name: name.trim(), email: normalizeEmail(email) };
+    const taken: AuthResult = {
+      ok: false,
+      message: 'Já existe uma conta com este e-mail neste aparelho.',
+    };
+    if (findAccount(email)) return taken;
+    const account = { ...user, password: await hashPassword(password) };
+    // Another tab may have created it in the meantime.
+    if (findAccount(email)) return taken;
+    if (!writeStored(ACCOUNTS_KEY, [...readAccounts(), account])) {
+      return { ok: false, message: NOT_SAVED };
     }
-    const account = { id: crypto.randomUUID(), name: name.trim(), email: normalizeEmail(email) };
-    this.users.push(account);
+    this.startSession(user);
+    return { ok: true };
+  }
+
+  async login(email: string, password: string): Promise<AuthResult> {
+    const account = findAccount(email);
+    if (!account || !(await matchesPassword(password, account.password))) {
+      return {
+        ok: false,
+        message:
+          'E-mail ou senha incorretos. A conta só funciona no aparelho e no navegador em que foi criada.',
+      };
+    }
     this.startSession(account);
     return { ok: true };
   }
 
-  /** Never reveals whether the email is registered. No email is sent by the mock. */
-  async requestPasswordReset(_email: string): Promise<void> {
-    await mockDelay();
+  hasAccount(email: string): boolean {
+    return !!findAccount(email);
+  }
+
+  /** There is no email to confirm the identity, so this only suits the demonstration version. */
+  async resetPassword(email: string, password: string): Promise<AuthResult> {
+    const id = findAccount(email)?.id;
+    const hash = await hashPassword(password);
+    const accounts = readAccounts().map((account) =>
+      account.id === id ? { ...account, password: hash } : account,
+    );
+    return id && writeStored(ACCOUNTS_KEY, accounts)
+      ? { ok: true }
+      : { ok: false, message: NOT_SAVED };
   }
 
   logout(): void {
-    sessionStorage.removeItem(SESSION_KEY);
+    removeStored(SESSION_KEY);
     this.currentUser.set(null);
   }
 
-  private findUser(email: string): User | undefined {
-    return this.users.find((user) => user.email === normalizeEmail(email));
-  }
-
   private startSession({ id, name, email }: User): void {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id, name, email }));
+    writeStored(SESSION_KEY, id);
     this.currentUser.set({ id, name, email });
   }
 }
@@ -56,19 +91,28 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-function mockDelay(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
+function readAccounts(): Account[] {
+  const stored = readStored(ACCOUNTS_KEY);
+  return Array.isArray(stored) ? stored.filter(isAccount) : [];
+}
+
+function findAccount(email: string): Account | undefined {
+  return readAccounts().find((account) => account.email === normalizeEmail(email));
 }
 
 function readSession(): User | null {
-  try {
-    const value = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? 'null');
-    return typeof value?.id === 'string' &&
-      typeof value.name === 'string' &&
-      typeof value.email === 'string'
-      ? { id: value.id, name: value.name, email: value.email }
-      : null;
-  } catch {
-    return null;
-  }
+  const id = readStored(SESSION_KEY);
+  const user = [DEMO_USER, ...readAccounts()].find((account) => account.id === id);
+  return user ? { id: user.id, name: user.name, email: user.email } : null;
+}
+
+function isAccount(value: unknown): value is Account {
+  const account = value as Account | null;
+  return [
+    account?.id,
+    account?.name,
+    account?.email,
+    account?.password?.salt,
+    account?.password?.hash,
+  ].every((field) => typeof field === 'string');
 }

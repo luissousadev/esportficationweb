@@ -32,6 +32,9 @@ const GAME_PROFILE: GameProfile = {
   conditions: null,
 };
 
+/** The code derived from a password takes long on purpose. */
+const SLOW = { timeout: 10_000 };
+
 describe('Prototype flow', () => {
   let harness: RouterTestingHarness;
 
@@ -200,21 +203,34 @@ describe('Prototype flow', () => {
     await click('Começar');
     await vi.waitFor(() => expect(url()).toBe('/home'));
     await open('/home');
-    expect(text()).toContain('2/3');
+    expect(text()).toContain('Definir minhas metas');
     expect(text()).toContain('Melhorar meu ritmo');
     expect(text()).toContain('Seu ritmo médio nesta semana: 5:37 min/km.');
 
     await start('default', true);
-    expect(TestBed.inject(ProfileService).profile()).toEqual({ ...PROFILE, weeklyFrequency: 1 });
+    expect(TestBed.inject(ProfileService).profile()).toEqual({
+      ...PROFILE,
+      goals: { day: null, week: null, month: null },
+      weeklyFrequency: 1,
+    });
     await open('/profile');
     expect(text()).toContain('De 5 a 10 km');
   });
 
-  it('should skip the questions after the first login', async () => {
+  it('should open the app without questions or login when the profile exists', async () => {
     await start();
-    await open('/login');
-    root().querySelector<HTMLButtonElement>('button[type=submit]')?.click();
+    await open('/');
+    expect(TestBed.inject(Router).url).toBe('/home');
+  });
+
+  it('should show the demonstration goal in one tap', async () => {
+    await start('default', true);
+    TestBed.inject(AuthService).logout();
+    await harness.navigateByUrl('/login');
+    await click('Ver demonstração');
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/home'));
+    await open('/home');
+    expect(text()).toContain('2/3');
   });
 
   it.each([
@@ -434,15 +450,57 @@ describe('Prototype flow', () => {
     expect(service.find('w')!.pace).toMatchObject({ parts: [{ size: 2000 }, { size: 3000 }] });
   });
 
-  it('should ask again on the next login when the questions were not finished', async () => {
+  it('should create an account, sign in, and set a new password on the device', async () => {
     await start('default', true);
-    await open('/onboarding/1');
+    TestBed.inject(AuthService).logout();
+    const url = () => TestBed.inject(Router).url;
+    await harness.navigateByUrl('/sign-up');
+    await set('name', 'Sam');
+    await set('email', 'sam@example.test');
+    await set('password', 'Secret123');
+    await set('confirm-password', 'Secret12');
+    await click('Criar conta');
+    root().querySelector<HTMLInputElement>('#confirm-password')!.dispatchEvent(new Event('blur'));
+    await harness.fixture.whenStable();
+    expect(text()).toContain('As senhas precisam ser iguais.');
+    await set('confirm-password', 'Secret123');
+    await click('Criar conta');
+    await vi.waitFor(() => expect(url()).toBe('/onboarding/1'), SLOW);
+
+    // Unfinished questions come back on the next login.
     await click('Até 5 km');
-    await start('default', true);
-    await open('/login');
-    root().querySelector<HTMLButtonElement>('button[type=submit]')?.click();
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/onboarding/1'));
-  });
+    TestBed.inject(AuthService).logout();
+    await harness.navigateByUrl('/login');
+    await click('Entrar');
+    expect(text()).toContain('Digite sua senha.');
+    await set('email', 'sam@example.test');
+    await set('password', 'wrong-password');
+    await click('Entrar');
+    await vi.waitFor(() => expect(text()).toContain('E-mail ou senha incorretos.'), SLOW);
+    expect(url()).toBe('/login');
+
+    await click('Esqueceu a senha?');
+    await vi.waitFor(() => expect(url()).toBe('/forgot-password'));
+    await set('email', 'other@example.test');
+    await click('Continuar');
+    expect(text()).toContain('Não há conta com este e-mail');
+    await set('email', 'sam@example.test');
+    await click('Continuar');
+    expect(text()).toContain('Crie uma nova senha');
+    await set('password', 'Changed123');
+    await set('confirm-password', 'Changed123');
+    await click('Salvar nova senha');
+    await vi.waitFor(() => expect(text()).toContain('Senha alterada'), SLOW);
+    await click('Entrar');
+    await vi.waitFor(() => expect(url()).toBe('/login'));
+    await set('email', 'sam@example.test');
+    await set('password', 'Changed123');
+    await click('Entrar');
+    await vi.waitFor(() => expect(url()).toBe('/onboarding/1'), SLOW);
+    await open('/history');
+    expect(text()).toContain('Nenhuma corrida ainda');
+    expect(text()).not.toContain('fictícias');
+  }, 40_000);
 
   it('should explain the empty history', async () => {
     await start('empty');

@@ -32,8 +32,8 @@ export class ProgressService {
 
   private readonly demoToday = inject(CLOCK)();
 
-  /** Recorded runs use the real date. The demo keeps its fixed one. */
-  readonly today = computed(() => (this.store.isRecorded() ? new Date() : this.demoToday));
+  /** Only the fictional runs use the fixed date. */
+  readonly today = computed(() => (this.store.isDemo() ? this.demoToday : new Date()));
   readonly weekStart = computed(() => startOfWeek(this.today()));
   readonly lastWeekStart = computed(() => addDays(this.weekStart(), -7));
 

@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
+import { DEMO_USER_ID } from '../auth/auth.mock-data';
 import { AuthService } from '../auth/auth.service';
 import { CLOCK } from '../platform/clock';
 import { readStored, removeStored, writeStored } from '../platform/storage';
@@ -17,8 +18,10 @@ export interface GameProfileDraft {
 @Injectable({ providedIn: 'root' })
 export class GameProfileService {
   private readonly auth = inject(AuthService);
-  private readonly today = inject(CLOCK)();
+  private readonly demoToday = inject(CLOCK)();
   private readonly userId = computed(() => this.auth.user()?.id);
+  /** Only the demo account uses the fixed date. */
+  readonly today = computed(() => (this.userId() === DEMO_USER_ID ? this.demoToday : new Date()));
   /** May be incomplete, when it was saved before a new required field existed. */
   private readonly current = linkedSignal<Partial<GameProfile> | null>(() => {
     const id = this.userId();
@@ -29,12 +32,12 @@ export class GameProfileService {
   readonly saved = this.current.asReadonly();
   readonly profile = computed(() => {
     const saved = this.current();
-    return isGameProfile(saved, this.today) ? saved : null;
+    return isGameProfile(saved, this.today()) ? saved : null;
   });
   readonly isComplete = computed(() => this.profile() !== null);
   readonly age = computed(() => {
     const profile = this.profile();
-    return profile ? ageOn(profile.birthDate, this.today) : null;
+    return profile ? ageOn(profile.birthDate, this.today()) : null;
   });
 
   /** Unsaved form, kept in memory only while the user visits other screens. */

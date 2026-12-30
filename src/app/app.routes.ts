@@ -1,9 +1,16 @@
-import { Routes } from '@angular/router';
-import { demoSessionGuard } from './core/auth/auth.guards';
+import { inject } from '@angular/core';
+import { RedirectFunction, Routes } from '@angular/router';
+import { sessionGuard } from './core/auth/auth.guards';
+import { AuthService } from './core/auth/auth.service';
+import { ProfileService } from './core/profile/profile.service';
 import { onboardingStepGuard, profileGuard } from './core/profile/profile.guards';
 
+/** Whoever is signed in goes straight to the app when it opens. */
+const start: RedirectFunction = () =>
+  inject(AuthService).isAuthenticated() ? inject(ProfileService).startUrl() : '/login';
+
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: '', pathMatch: 'full', redirectTo: start },
   { path: 'account', redirectTo: 'profile' },
   {
     path: 'login',
@@ -28,13 +35,13 @@ export const routes: Routes = [
   {
     path: 'onboarding/:step',
     title: 'Seu ponto de partida | Sportfication',
-    canActivate: [demoSessionGuard, onboardingStepGuard],
+    canActivate: [sessionGuard, onboardingStepGuard],
     loadComponent: () =>
       import('./pages/authenticated/onboarding/onboarding').then((m) => m.OnboardingPage),
   },
   {
     path: '',
-    canActivate: [demoSessionGuard],
+    canActivate: [sessionGuard],
     loadComponent: () =>
       import('./layout/authenticated-layout/authenticated-layout').then(
         (m) => m.AuthenticatedLayout,
@@ -117,5 +124,5 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: 'login' },
+  { path: '**', redirectTo: start },
 ];

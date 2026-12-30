@@ -68,9 +68,9 @@ Covers the "Sprint 0 / Mockup" cut of the agile backlog v1.0: US01, US02, US03, 
 
 ### Onboarding
 
-On the first access, the login button and `/sign-up` open three questions, one per screen: comfortable distance today, runs per week, and first objective. They end in a summary and are saved as the runner profile in this browser. The next logins go straight to `/home`.
+On the first access of an account, `/login` and `/sign-up` open three questions, one per screen: comfortable distance today, runs per week, and first objective. They end in a summary and are saved as the runner profile in this browser. The next logins go straight to `/home`.
 
-- The answers never change the weekly goal. The demo account keeps the backlog goal of 3, and new accounts set theirs on `/goal`.
+- The answers never change the weekly goal. New accounts set theirs on `/goal`.
 - The objective chooses which weekly number appears on Home: longest run, average pace, completed runs, or total distance.
 - The answers can be edited from the profile. Leaving before the end shows the questions again on the next login.
 - Inner pages still open without a profile, and Home invites the user to answer.
@@ -113,7 +113,7 @@ Shown in this order: workout, day, week, and month (backlog v1.6, EP07). There i
 
 ### Demo scenarios
 
-The clock is fixed at Saturday, December 26, 2026 (`core/platform/clock.ts`). The demo account has a weekly goal of 3, two completed runs (5 km and 8 km), and one not completed. New accounts start without runs or a goal.
+The clock is fixed at Saturday, December 26, 2026 (`core/platform/clock.ts`). The demo account has a weekly goal of 3, two completed runs (5 km and 8 km), and one not completed. It opens with "Ver demonstração" on the login screen, without the questions. Other accounts start without runs or a goal and always use the real date.
 
 Open the app with one of these parameters to show other situations. The choice lasts until the tab closes.
 
@@ -132,14 +132,19 @@ Provisional rules, pending confirmation by the Product Owner:
 
 Known limits: the goal, preferences, and milestone are saved only in the browser, and `RunRepository` still points to the mock adapter. Point it to an API adapter when the backend exists.
 
-## Mock authentication
+## Local accounts
 
-Login is not required. The login button opens the fictional demo account with one click and ignores the fields, and opening an inner page directly uses the same account.
+The demonstration version works without a server. Accounts exist only in the browser where they were created, and nothing is sent anywhere.
 
-- `/sign-up` still validates its form and creates an account without runs or a goal. Accounts live in memory and disappear when the page reloads. Passwords are never stored.
-- The current session (id, name, and email) lasts until the tab closes or the user logs out.
-- `/forgot-password` only shows the confirmation. No email is sent.
-- Before production use, connect `AuthService` to a backend, make `demoSessionGuard` redirect to `/login`, and enforce authorization on the server.
+- `/sign-up` saves the account (`core/auth/auth.service.ts`) in `localStorage`, once per email. The password is never stored, only a code derived from it (PBKDF2, `core/auth/password.ts`).
+- `/login` checks the email and password. The session stays after the browser closes, until "Sair", which deletes no data. Inner pages require it (`sessionGuard`).
+- `/forgot-password` asks for the email of a local account and sets the new password on the same screen. Without an email there is no way to confirm the identity, so whoever has the device can do it.
+- Goals, workouts, runs, and profiles are saved by account id. Another device or browser does not see them, and clearing the browser data deletes everything.
+- This separates people who share a device, but it is not real security. Before production use, connect `AuthService` to a backend and enforce authorization on the server.
+
+## Offline use
+
+The production build has a service worker (`ngsw-config.json`) that keeps the app in the browser on the first visit, so it later opens without internet. Only the street map needs a connection. A new version is downloaded in background and applied on the next visit to `/login` or `/home`, never during a run (`core/platform/app-updates.ts`). `npm start` has no service worker.
 
 ## Smartphone frame
 

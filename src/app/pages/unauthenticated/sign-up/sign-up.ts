@@ -1,25 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { newPasswordControls, passwordsMatch } from '../../../core/auth/new-password';
+import { NewPassword } from '../../../shared/new-password/new-password';
 import { ThemeToggle } from '../../../shared/theme-toggle/theme-toggle';
-
-function passwordsMatch(form: AbstractControl): ValidationErrors | null {
-  return form.get('password')?.value === form.get('confirmPassword')?.value
-    ? null
-    : { passwordMismatch: true };
-}
 
 @Component({
   selector: 'app-sign-up-page',
-  imports: [ReactiveFormsModule, RouterLink, ThemeToggle],
+  imports: [NewPassword, ReactiveFormsModule, RouterLink, ThemeToggle],
   templateUrl: './sign-up.html',
   styleUrl: '../auth.css',
 })
@@ -27,7 +16,6 @@ export class SignUpPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  protected readonly passwordVisible = signal(false);
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly signUpForm = new FormGroup(
@@ -40,30 +28,14 @@ export class SignUpPage {
         nonNullable: true,
         validators: [Validators.required, Validators.email],
       }),
-      password: new FormControl('', {
-        nonNullable: true,
-        validators: [Validators.required, Validators.minLength(8)],
-      }),
-      confirmPassword: new FormControl('', {
-        nonNullable: true,
-        validators: [Validators.required],
-      }),
+      ...newPasswordControls(),
     },
     { validators: passwordsMatch },
   );
 
-  protected isInvalid(field: 'name' | 'email' | 'password'): boolean {
+  protected isInvalid(field: 'name' | 'email'): boolean {
     const control = this.signUpForm.controls[field];
     return control.touched && control.invalid;
-  }
-
-  protected isConfirmationInvalid(): boolean {
-    const control = this.signUpForm.controls.confirmPassword;
-    return control.touched && (control.invalid || this.signUpForm.hasError('passwordMismatch'));
-  }
-
-  protected togglePasswordVisibility(): void {
-    this.passwordVisible.update((visible) => !visible);
   }
 
   protected async submitSignUp(): Promise<void> {
